@@ -1,0 +1,14 @@
+{
+  "name": "מתמטיקה עם נינג'גו",
+  "short_name": "נינג'גו",
+  "description": "אתר התרגול של אדם — מתמטיקה בסגנון נינג'גו",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#FFD700",
+  "orientation": "portrait-primary",
+  "lang": "he",
+  "icons": [
+    { "src": "ninjago-logo2.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

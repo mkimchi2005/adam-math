@@ -1,0 +1,3697 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="נינג'גו" />
+  <meta name="theme-color" content="#FFD700" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="ninjago-logo2.png" />
+  <title>מתמטיקה עם נינג'גו 🥷</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ninja-black: #1a1a2e;
+      --ninja-dark: #16213e;
+      --ninja-green: #009f28;
+      --ninja-green-dark: #006b1a;
+      --ninja-red: #e60012;
+      --ninja-blue: #0095fc;
+      --ninja-gold: #FFD700;
+      --ninja-gold-dark: #c9a84c;
+      --white: #FFFFFF;
+      --bg: #f0f2f5;
+      --surface: #FFFFFF;
+      --text: #1a1a2e;
+      --text-muted: #6b7280;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+      --shadow-md: 0 6px 24px rgba(0,0,0,0.11);
+      --shadow-lg: 0 16px 48px rgba(0,0,0,0.16);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* --- Touch / iPad --- */
+    button, input, select {
+      touch-action: manipulation; /* מסיר עיכוב 300ms בלחיצה */
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="number"] {
+      font-size: 1.6rem; /* מונע זום אוטומטי של iOS */
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .btn, .tab-btn, .btn-next {
+      min-height: 44px; /* מינימום לאצבע לפי הנחיות Apple */
+    }
+    @media (hover: none) {
+      /* במסך מגע — מבטל אפקטי hover שנראים תקועים */
+      .tab-btn:hover { color: rgba(255,230,180,0.65); background: transparent; }
+      .kit-slot:hover { transform: none; }
+      .frac-gal-item:hover { transform: none; }
+    }
+    @media (max-width: 600px) {
+      .header { padding: 10px 16px; }
+      .content { padding: 12px 8px; }
+      .exercise-card { padding: 16px 12px; }
+      .ivm-row { grid-template-columns: 40px 64px 64px 64px; }
+      .ivm-num { font-size: 2.6rem; min-height: 56px; }
+      .mult-problem { font-size: 2.4rem; padding: 18px 16px; }
+      .frac-main { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .score-item { padding: 8px 16px; }
+    }
+
+    body {
+      font-family: 'Heebo', 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    /* --- Header --- */
+    .header {
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 40%, #16213e 100%);
+      color: white;
+      padding: 14px 40px;
+      border-bottom: 4px solid var(--ninja-gold);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(0,159,40,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(0,149,252,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .header-inner {
+      position: relative; z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 1100px;
+      margin: auto;
+      gap: 20px;
+    }
+    .header-logo {
+      height: 70px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: invert(1) hue-rotate(180deg) saturate(5) contrast(1.1);
+    }
+
+    /* --- Score bar --- */
+    .scorebar {
+      background: linear-gradient(180deg, #0d0d1a 0%, #1a1a2e 100%);
+      color: rgba(255,255,255,0.75);
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      padding: 0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 3px solid var(--ninja-gold);
+    }
+    .score-item {
+      text-align: center;
+      padding: 12px 36px;
+      border-left: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+    }
+    .score-item:last-child { border-left: none; }
+    .score-num {
+      font-size: 2rem; font-weight: 900;
+      color: var(--ninja-gold); display: block; line-height: 1.1;
+      font-family: 'Heebo', monospace;
+    }
+    .score-num.green { color: #4ade80; }
+    .score-num.orange { color: #fb923c; }
+
+    /* --- Ninja Team Shelf --- */
+    .ninja-shelf {
+      background: linear-gradient(180deg, #fffdf0 0%, #fff9e6 100%);
+      border-top: 3px solid #FFD700;
+      border-bottom: 3px solid #FFD700;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 20px 2px;
+      gap: 2px;
+    }
+    .ninja-shelf-label {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1px;
+      color: #8a6000; font-family: 'Heebo', sans-serif;
+    }
+    .ninja-shelf-chars-row {
+      display: flex; justify-content: center; align-items: flex-end; gap: 4px;
+    }
+    .ninja-shelf-char {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+    }
+    .ninja-shelf-char img {
+      height: 72px; object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .ninja-shelf-char span {
+      font-size: 0.6rem; font-weight: 800; color: #8a6000;
+      font-family: 'Heebo', sans-serif; margin-bottom: 2px;
+    }
+    .ninja-shelf-char.new-unlock img {
+      animation: ninjaUnlock 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes ninjaUnlock {
+      from { transform: translateY(40px) scale(0.3) rotate(-15deg); opacity: 0; }
+      to   { transform: translateY(0)    scale(1)   rotate(0deg);   opacity: 1; }
+    }
+
+    /* --- Tabs --- */
+    .tabs {
+      display: flex;
+      background: linear-gradient(180deg, #b01515 0%, #c01a1a 50%, #8a0d0d 100%);
+      border-top: 3px solid #FFD700;
+      border-bottom: 3px solid #FFD700;
+      max-width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Diagonal golden lightning stripe — Ninjago style */
+    .tabs::before, .tabs::after {
+      content: ''; position: absolute; top: -20%; height: 140%; pointer-events: none;
+      background: linear-gradient(to right, transparent, rgba(255,215,0,0.22), transparent);
+      transform: skewX(-18deg);
+    }
+    .tabs::before { left: 18%; width: 60px; }
+    .tabs::after  { left: 55%; width: 40px; }
+    .tab-btn {
+      flex: 1;
+      padding: 14px 20px 11px;
+      background: transparent;
+      color: rgba(255,230,180,0.65);
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: 'Heebo', inherit;
+      transition: all 0.22s;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -3px;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+    .tab-btn:hover { color: rgba(255,240,210,0.95); background: rgba(255,215,0,0.12); }
+    .tab-btn.active {
+      color: #FFD700;
+      background: rgba(0,0,0,0.28);
+      border-bottom-color: #FFD700;
+      text-shadow: 0 0 8px rgba(255,215,0,0.5);
+    }
+    .tab-btn .tab-icon { font-size: 1.45rem; display: block; margin-bottom: 3px; }
+
+    /* --- Layout --- */
+    .content {
+      max-width: 1140px;
+      margin: 32px auto;
+      padding: 0 36px 60px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* --- Exercise card --- */
+    .exercise-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 36px 42px;
+      box-shadow: var(--shadow-lg);
+      border: none;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .exercise-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 8px;
+      background: linear-gradient(90deg, var(--ninja-green-dark), var(--ninja-green), var(--ninja-gold), var(--ninja-green), var(--ninja-green-dark));
+    }
+
+    .info-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 30px 34px;
+      color: var(--text);
+      border: 2px solid #e8e8ee;
+      box-shadow: var(--shadow-md);
+    }
+    .info-card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--ninja-green-dark);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #d0f0d0;
+    }
+    .info-card ul {
+      list-style: none;
+      line-height: 2.1;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .info-card li::before { content: '🥷 '; }
+
+    .ex-type-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ninja-green-dark);
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 8px;
+    }
+    .diff-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--ninja-black), var(--ninja-dark));
+      color: var(--ninja-gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      letter-spacing: 0.3px;
+      border: 1.5px solid var(--ninja-gold-dark);
+    }
+    .q-counter {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      text-align: right;
+    }
+
+    /* --- Interactive Vertical Math --- */
+    .ivm-wrap {
+      display: inline-block;
+      background: #f0fff0;
+      border-radius: 14px;
+      padding: 18px 36px 16px;
+      border: 2px solid #b0e0b0;
+      direction: ltr;
+      margin-bottom: 16px;
+    }
+    .ivm-row {
+      display: grid;
+      grid-template-columns: 56px 80px 80px 80px;
+      align-items: center;
+    }
+    .ivm-carry-row { min-height: 52px; align-items: flex-end; padding-bottom: 2px; }
+    .ivm-op {
+      color: var(--ninja-green-dark); font-size: 3rem; font-weight: 900;
+      font-family: 'Courier New', monospace; text-align: center;
+    }
+    .ivm-num {
+      font-size: 3.4rem; font-weight: 900;
+      font-family: 'Courier New', monospace; text-align: center;
+      color: #1a1a1a; min-height: 72px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ivm-line {
+      grid-column: 1 / -1; height: 5px;
+      background: linear-gradient(90deg, var(--ninja-green), var(--ninja-green-dark));
+      border-radius: 3px; margin: 8px 0;
+    }
+    .carry-wrap { display: flex; flex-direction: column; align-items: center; }
+    .carry-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--ninja-green-dark);
+      opacity: 0.65; margin-bottom: 3px; font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .borrow-input {
+      width: 52px; height: 46px; font-size: 1.6rem; font-weight: 900;
+      text-align: center; border: 2.5px dashed #e67e22; border-radius: 8px;
+      background: #fff8f0; font-family: 'Courier New', monospace; outline: none;
+      transition: all 0.2s; color: #c0392b;
+    }
+    .borrow-input:focus { border-style: solid; box-shadow: 0 0 0 3px rgba(230,126,34,0.2); }
+    .borrow-label { font-size: 0.68rem; font-weight: 700; color: #e67e22;
+      opacity: 0.85; margin-bottom: 3px; font-family: 'Segoe UI', Arial, sans-serif; }
+    .ops-expression {
+      font-size: 2.5rem; font-weight: 900; font-family: 'Courier New', monospace;
+      text-align: center; margin: 20px 0 10px; color: #1a1a1a;
+      direction: ltr; letter-spacing: 0.05em; line-height: 1.3;
+    }
+    .ops-answer-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 14px;
+    }
+    .ops-equals { font-size: 2.5rem; font-weight: 900; color: #555; }
+    .ops-ans-input {
+      width: 110px; height: 68px; font-size: 2.2rem; font-weight: 900;
+      text-align: center; border: 3px solid #ccc; border-radius: 10px;
+      background: white; font-family: 'Courier New', monospace; outline: none; transition: all 0.2s;
+    }
+    .ops-ans-input:focus { border-color: var(--ninja-green); box-shadow: 0 0 0 3px rgba(0,159,40,0.15); }
+    .ops-ans-input.correct { border-color: #1a7a1a; background: #e8ffe8; color: #1a7a1a; }
+    .ops-ans-input.wrong   { border-color: #cc0000; background: #ffe8e8; color: #cc0000; animation: shake 0.4s; }
+    .ops-hint-box {
+      background: #fffbea; border: 2px solid #f0c040; border-radius: 12px;
+      padding: 14px 18px; margin-top: 14px; text-align: right;
+    }
+    .ops-hint-title { font-weight: 800; font-size: 1rem; color: #8a6000; margin-bottom: 6px; }
+    .ops-hint-box ol { margin: 6px 0 8px; padding-right: 18px; }
+    .ops-hint-box li { font-size: 0.95rem; margin-bottom: 5px; line-height: 1.5; }
+    .ops-steps { margin-top: 10px; }
+    .ops-steps div {
+      background: #f5f0ff; border-right: 3px solid #9b59b6; border-radius: 6px;
+      padding: 5px 12px; margin: 4px 0; font-family: 'Courier New', monospace;
+      font-size: 1rem; direction: ltr; text-align: left; color: #4a235a;
+    }
+    .crossable-digit {
+      position: relative; cursor: pointer; display: inline-block;
+      user-select: none; border-radius: 4px; transition: opacity 0.15s;
+    }
+    .crossable-digit:hover { opacity: 0.75; }
+    .crossable-digit.digit-crossed { opacity: 0.45; }
+    .crossable-digit.digit-crossed::after {
+      content: ''; position: absolute; top: 8%; left: 5%; width: 90%; height: 88%;
+      background: linear-gradient(
+        to bottom right,
+        transparent calc(50% - 2px), #cc0000 calc(50% - 2px),
+        #cc0000 calc(50% + 2px), transparent calc(50% + 2px)
+      );
+      pointer-events: none;
+    }
+    .carry-input {
+      width: 52px; height: 46px; font-size: 1.8rem; font-weight: 900;
+      text-align: center; border: 2.5px dashed var(--ninja-green); border-radius: 8px;
+      background: #fff; color: var(--ninja-green-dark);
+      font-family: 'Courier New', monospace; outline: none; transition: all 0.2s;
+    }
+    .carry-input:focus { border-style: solid; box-shadow: 0 0 0 3px rgba(0,159,40,0.15); }
+    .carry-input.correct { border-style: solid; border-color: #1a7a1a; background: #e8ffe8; color: #1a7a1a; }
+    .carry-input.wrong   { border-style: solid; border-color: #cc0000; background: #ffe8e8; color: #cc0000; animation: shake 0.4s; }
+    .dig-input {
+      width: 74px; height: 72px; font-size: 2.8rem; font-weight: 900;
+      text-align: center; border: 3px solid #ccc; border-radius: 10px;
+      background: white; color: var(--ninja-green-dark);
+      font-family: 'Courier New', monospace; outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dig-input:focus { border-color: var(--ninja-green); box-shadow: 0 0 0 4px rgba(0,159,40,0.15); }
+    .dig-input.correct { border-color: #1a7a1a; background: #e8ffe8; color: #1a7a1a; }
+    .dig-input.wrong   { border-color: #cc0000; background: #ffe8e8; color: #cc0000; animation: shake 0.4s; }
+
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)}
+    }
+
+    .btn-row {
+      display: flex; gap: 14px; justify-content: center;
+      margin-top: 22px; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 34px;
+      border: none; border-radius: 30px;
+      font-size: 1rem; font-weight: 800;
+      font-family: 'Heebo', inherit; cursor: pointer;
+      transition: all 0.2s; letter-spacing: 0.3px;
+    }
+    .btn-next {
+      background: white; color: var(--ninja-green-dark);
+      border: 2.5px solid var(--ninja-green);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-next:hover { background: #f0fff0; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .btn-next:disabled { opacity: 0.3; cursor: default; transform: none; box-shadow: none; }
+
+    .feedback {
+      margin-top: 16px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      min-height: 40px;
+    }
+    .feedback.correct { color: #16a34a; }
+    .feedback.wrong { color: #cc0000; }
+
+    /* --- Confetti --- */
+    .confetti-container {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 999; overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute; width: 12px; height: 12px; top: -12px;
+      animation: confetti-fall 2.5s linear forwards; border-radius: 2px;
+    }
+    @keyframes confetti-fall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* --- Treasure Modal --- */
+    .treasure-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.78);
+      z-index: 2000;
+      align-items: center; justify-content: center;
+    }
+    .treasure-overlay.open { display: flex; }
+    .treasure-modal {
+      background: linear-gradient(160deg, #1a2a1a 0%, #0d1a0d 60%, #1a1a2e 100%);
+      border-radius: 24px;
+      padding: 24px 28px 22px;
+      text-align: center;
+      max-width: 440px; width: 92%;
+      max-height: 88vh; overflow-y: auto;
+      border: 3px solid var(--ninja-gold);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 0 5px rgba(255,215,0,0.12);
+      animation: pop-in 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+      position: relative;
+    }
+    .treasure-close-x {
+      position: absolute; top: 10px; left: 14px;
+      background: none; border: none;
+      color: rgba(255,215,0,0.6); font-size: 1.5rem;
+      cursor: pointer; line-height: 1; padding: 4px 8px;
+      border-radius: 8px; transition: all 0.15s;
+    }
+    .treasure-close-x:hover { color: #FFD700; background: rgba(255,215,0,0.1); }
+    @keyframes pop-in {
+      from { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      to   { transform: scale(1)   rotate(0deg);  opacity: 1; }
+    }
+    .chest-emoji {
+      font-size: 4rem; line-height: 1;
+      animation: chest-bounce 0.6s ease 0.2s both;
+      display: block; margin-bottom: 4px;
+    }
+    @keyframes chest-bounce {
+      0%   { transform: scale(0.5) rotate(-10deg); }
+      60%  { transform: scale(1.25) rotate(4deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .treasure-title {
+      font-size: 1.8rem; font-weight: 900; color: var(--ninja-gold);
+      margin-bottom: 4px;
+    }
+    .treasure-subtitle {
+      font-size: 1rem; color: #aaa; margin-bottom: 22px;
+    }
+    .treasure-item-big {
+      font-size: 5rem; display: block;
+      animation: item-spin 0.7s ease 0.35s both;
+      margin-bottom: 8px;
+    }
+    @keyframes item-spin {
+      from { transform: rotateY(90deg) scale(0.3); opacity: 0; }
+      to   { transform: rotateY(0deg) scale(1);   opacity: 1; }
+    }
+    .treasure-item-name {
+      font-size: 1.5rem; font-weight: 900; color: var(--ninja-gold);
+      margin-bottom: 4px;
+    }
+    .treasure-item-desc {
+      font-size: 0.95rem; color: #ccc; margin-bottom: 24px;
+    }
+    .kit-inventory {
+      display: flex; justify-content: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .kit-slot {
+      width: 52px; height: 52px;
+      border-radius: 12px; border: 2.5px solid var(--ninja-gold-dark);
+      background: #1a2a1a; font-size: 1.8rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .kit-slot.empty { opacity: 0.25; filter: grayscale(1); }
+    .kit-slot.earned { box-shadow: 0 2px 10px rgba(255,215,0,0.6); }
+    .kit-complete {
+      background: linear-gradient(90deg, var(--ninja-green), var(--ninja-gold));
+      color: white; font-size: 1rem; font-weight: 900;
+      padding: 8px 20px; border-radius: 20px;
+      margin-bottom: 18px; display: none;
+    }
+    .btn-treasure-close {
+      background: linear-gradient(135deg, var(--ninja-green-dark), var(--ninja-green));
+      color: white;
+      border: none; border-radius: 30px;
+      padding: 13px 40px; font-size: 1.1rem;
+      font-weight: 700; font-family: inherit;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(0,159,40,0.4);
+    }
+    .btn-treasure-close:hover { transform: translateY(-2px); }
+
+    /* --- Chest corner button --- */
+    .chest-corner-btn {
+      position: fixed; top: 10px; left: 14px; z-index: 1100;
+      background: linear-gradient(135deg, #5c3200 0%, #8a5000 100%);
+      border: 3px solid var(--ninja-gold);
+      border-radius: 16px; width: 58px; height: 58px;
+      font-size: 2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.45), 0 0 0 2px rgba(255,215,0,0.2);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .chest-corner-btn:hover { transform: scale(1.12) rotate(-6deg); box-shadow: 0 6px 24px rgba(0,0,0,0.5), 0 0 0 4px rgba(255,215,0,0.35); }
+    .chest-corner-badge {
+      position: absolute; top: -7px; right: -7px;
+      background: var(--ninja-red); color: white;
+      font-size: 0.72rem; font-weight: 900; font-family: 'Heebo', sans-serif;
+      border-radius: 50%; width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff; display: none;
+    }
+
+    /* --- Word problem op-badge --- */
+    .wp-op-badge {
+      display: inline-block; font-size: 0.82rem; font-weight: 800;
+      padding: 3px 14px; border-radius: 20px; margin-bottom: 14px;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .wp-op-badge.add  { background: #e8f5e9; color: #2e7d32; border: 1.5px solid #66bb6a; }
+    .wp-op-badge.sub  { background: #fce4ec; color: #c62828; border: 1.5px solid #ef9a9a; }
+    .wp-op-badge.div  { background: #e3f2fd; color: #1565c0; border: 1.5px solid #90caf9; }
+    .wp-op-badge.mul  { background: #fff8e1; color: #e65100; border: 1.5px solid #ffb74d; }
+
+    /* --- Fractions Tab --- */
+    .frac-page { display: flex; flex-direction: column; gap: 28px; }
+
+    .frac-intro-card {
+      background: linear-gradient(135deg, #f0fff0 0%, #fff 100%);
+      border-radius: var(--radius);
+      padding: 36px 44px;
+      box-shadow: var(--shadow-lg);
+      border-top: 8px solid var(--ninja-green);
+      text-align: center;
+    }
+    .frac-intro-card h2 {
+      font-size: 1.7rem; font-weight: 900; color: var(--text); margin-bottom: 10px;
+    }
+    .frac-intro-card p {
+      font-size: 1.1rem; color: var(--text-muted); max-width: 620px; margin: 0 auto 24px;
+      line-height: 1.7;
+    }
+    .frac-fraction-display {
+      display: inline-flex; flex-direction: column; align-items: center;
+      font-family: 'Courier New', monospace; font-weight: 900;
+      margin: 0 12px;
+    }
+    .frac-fraction-display .fnum {
+      font-size: 2.8rem; color: var(--ninja-green); line-height: 1;
+    }
+    .frac-fraction-display .fline {
+      width: 52px; height: 4px; background: var(--ninja-green-dark); border-radius: 2px; margin: 4px 0;
+    }
+    .frac-fraction-display .fden {
+      font-size: 2.8rem; color: var(--ninja-green-dark); line-height: 1;
+    }
+    .frac-fraction-display .flabel {
+      font-size: 0.72rem; font-weight: 800; font-family: 'Heebo', sans-serif;
+      letter-spacing: 1px; margin-top: 3px;
+    }
+    .frac-fraction-display .flabel.green { color: var(--ninja-green); }
+    .frac-fraction-display .flabel.dark { color: var(--ninja-green-dark); }
+
+    .frac-main { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+
+    .frac-builder-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 30px 34px; box-shadow: var(--shadow-md);
+      border: 2px solid #e8e8ee; text-align: center;
+    }
+    .frac-builder-card h3 {
+      font-size: 1.15rem; font-weight: 800; color: var(--ninja-green-dark); margin-bottom: 20px;
+    }
+    .frac-builder-controls {
+      display: flex; align-items: center; justify-content: center; gap: 20px;
+      margin-bottom: 20px;
+    }
+    .frac-ctrl-group { text-align: center; }
+    .frac-ctrl-label {
+      font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 6px;
+    }
+    .frac-ctrl-label.green { color: var(--ninja-green); }
+    .frac-ctrl-label.dark { color: var(--ninja-green-dark); }
+    .frac-ctrl-btns { display: flex; align-items: center; gap: 8px; }
+    .frac-ctrl-num {
+      font-size: 2.2rem; font-weight: 900; font-family: 'Courier New', monospace;
+      min-width: 44px; text-align: center;
+    }
+    .frac-ctrl-num.green { color: var(--ninja-green); }
+    .frac-ctrl-num.dark { color: var(--ninja-green-dark); }
+    .frac-step-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid;
+      font-size: 1.3rem; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; font-family: inherit;
+      line-height: 1;
+    }
+    .frac-step-btn.green { border-color: var(--ninja-green); color: var(--ninja-green); background: #f0fff0; }
+    .frac-step-btn.green:hover { background: var(--ninja-green); color: white; }
+    .frac-step-btn.dark { border-color: var(--ninja-green-dark); color: var(--ninja-green-dark); background: #e8f5e8; }
+    .frac-step-btn.dark:hover { background: var(--ninja-green-dark); color: white; }
+    .frac-step-btn:disabled { opacity: 0.3; cursor: default; }
+    .frac-divider-line {
+      width: 3px; height: 60px; background: var(--ninja-green-dark); border-radius: 2px;
+      opacity: 0.3; margin: 0 4px;
+    }
+    .frac-name-badge {
+      display: inline-block; background: linear-gradient(135deg, var(--ninja-green-dark), var(--ninja-green));
+      color: white; font-size: 1.05rem; font-weight: 800;
+      padding: 6px 20px; border-radius: 20px; margin: 12px 0 18px;
+      box-shadow: 0 2px 10px rgba(0,159,40,0.3);
+    }
+    .frac-canvas { display: flex; gap: 20px; justify-content: center; align-items: flex-start; }
+
+    .frac-gallery-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 28px 36px; box-shadow: var(--shadow-md);
+      border: 2px solid #e8e8ee;
+    }
+    .frac-gallery-card h3 {
+      font-size: 1.1rem; font-weight: 800; color: var(--ninja-green-dark);
+      margin-bottom: 20px; text-align: center;
+    }
+    .frac-gallery {
+      display: flex; flex-wrap: wrap; gap: 18px; justify-content: center;
+    }
+    .frac-gal-item {
+      text-align: center; cursor: pointer; padding: 14px 16px;
+      border-radius: 16px; transition: all 0.2s; border: 2px solid transparent;
+    }
+    .frac-gal-item:hover { background: #f0fff0; border-color: #b0e0b0; transform: translateY(-2px); }
+    .frac-gal-item .frac-written {
+      font-size: 1.6rem; font-weight: 900; font-family: 'Courier New', monospace;
+      color: var(--ninja-green-dark); display: block; margin-top: 10px; line-height: 1.2;
+    }
+    .frac-gal-item .frac-heb {
+      font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-top: 4px;
+    }
+
+    .frac-practice-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 30px 34px; box-shadow: var(--shadow-md);
+      border: 2px solid #e8e8ee; text-align: center;
+    }
+    .frac-practice-card h3 {
+      font-size: 1.15rem; font-weight: 800; color: var(--ninja-green-dark); margin-bottom: 6px;
+    }
+    .frac-practice-card .frac-q-sub {
+      font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;
+    }
+    .frac-mc-grid {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px;
+    }
+    .frac-mc-btn {
+      min-width: 80px; padding: 12px 18px;
+      border: 2.5px solid #e0e0e0; border-radius: 14px;
+      background: white; cursor: pointer; font-family: 'Heebo', inherit;
+      font-size: 1.2rem; font-weight: 900; color: var(--text);
+      transition: all 0.18s; box-shadow: var(--shadow-sm);
+    }
+    .frac-mc-btn:hover { border-color: var(--ninja-green); background: #f0fff0; transform: translateY(-2px); }
+    .frac-mc-btn.correct { border-color: #16a34a; background: #dcfce7; color: #15803d; }
+    .frac-mc-btn.wrong   { border-color: #dc2626; background: #fee2e2; color: #dc2626; animation: shake 0.4s; }
+    .frac-score-row {
+      display: flex; justify-content: center; gap: 24px; margin-top: 18px;
+      font-size: 0.9rem; font-weight: 700; color: var(--text-muted);
+    }
+    .frac-score-row span.green { color: #16a34a; font-size: 1.1rem; }
+    .frac-score-row span.red   { color: var(--ninja-red); font-size: 1.1rem; }
+
+    /* Fraction exercise card */
+    .frac-exercise-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 30px 34px; box-shadow: var(--shadow-md);
+      border: 2px solid #e8e8ee; text-align: center;
+    }
+    .frac-exercise-card h3 {
+      font-size: 1.15rem; font-weight: 800; color: var(--ninja-green-dark); margin-bottom: 16px;
+    }
+    .frac-ex-problem {
+      font-size: 2.4rem; font-weight: 900; font-family: 'Courier New', monospace;
+      color: var(--ninja-green-dark); direction: ltr; margin: 18px 0;
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+    }
+    .frac-ex-frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+    }
+    .frac-ex-frac .fn { font-size: 2rem; line-height: 1; }
+    .frac-ex-frac .fl { width: 40px; height: 3px; background: var(--ninja-green-dark); margin: 3px 0; }
+    .frac-ex-frac .fd { font-size: 2rem; line-height: 1; }
+    .frac-ex-input {
+      display: inline-flex; flex-direction: column; align-items: center;
+    }
+    .frac-ex-input input {
+      width: 60px; height: 48px; font-size: 1.8rem; font-weight: 900;
+      text-align: center; border: 3px solid #ccc; border-radius: 10px;
+      font-family: 'Courier New', monospace; outline: none;
+      color: var(--ninja-green-dark);
+    }
+    .frac-ex-input input:focus { border-color: var(--ninja-green); }
+    .frac-ex-input input.correct { border-color: #1a7a1a; background: #e8ffe8; color: #1a7a1a; }
+    .frac-ex-input input.wrong { border-color: #cc0000; background: #ffe8e8; color: #cc0000; animation: shake 0.4s; }
+    .frac-ex-input .fl { width: 60px; height: 3px; background: var(--ninja-green-dark); margin: 3px 0; }
+
+    /* --- Multiplication --- */
+    .mult-problem {
+      font-size: 3rem; font-weight: 900;
+      font-family: 'Courier New', monospace;
+      color: var(--ninja-green-dark);
+      background: #f0fff0;
+      border-radius: 14px;
+      padding: 28px 40px;
+      border: 2px solid #b0e0b0;
+      text-align: center;
+      direction: ltr;
+      margin-bottom: 20px;
+    }
+    .mult-problem span.op { color: var(--ninja-green); }
+    .mult-input {
+      width: 110px; font-size: 2.4rem; font-weight: 900;
+      text-align: center; border: 3px solid #b0e0b0;
+      border-radius: 10px; padding: 6px 10px;
+      color: var(--ninja-green-dark); font-family: 'Courier New', monospace;
+      outline: none; vertical-align: middle;
+      transition: border-color 0.2s;
+    }
+    .mult-input:focus { border-color: var(--ninja-green); box-shadow: 0 0 0 4px rgba(0,159,40,0.15); }
+
+    /* --- Division with remainder --- */
+    .divr-ans-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 12px; margin: 16px 0 8px;
+    }
+    .divr-ans-row {
+      display: flex; align-items: center; gap: 14px;
+      direction: rtl;
+    }
+    .divr-label {
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--ninja-green-dark); min-width: 72px;
+      font-family: 'Heebo', sans-serif; text-align: right;
+    }
+
+    /* --- Word problems --- */
+    .word-problem-box {
+      background: #fffff0;
+      border: 2px solid #c0a030;
+      border-radius: 14px;
+      padding: 26px 30px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #3a2000;
+      line-height: 1.8;
+      text-align: right;
+      margin-bottom: 22px;
+    }
+    .word-problem-box .wp-icon { font-size: 2.2rem; display: block; margin-bottom: 10px; }
+
+    .wp-answer-row {
+      display: flex; align-items: center;
+      justify-content: center; gap: 14px;
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--ninja-green-dark); flex-wrap: wrap;
+    }
+    .wp-input {
+      width: 110px; font-size: 2rem; font-weight: 900;
+      text-align: center; border: 3px solid #c0a030;
+      border-radius: 10px; padding: 6px 10px;
+      color: #5a4000; outline: none; font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .wp-input:focus { border-color: #a08020; box-shadow: 0 0 0 4px rgba(200,160,0,0.15); }
+    .wp-input.correct { border-color: #1a7a1a; background: #e8ffe8; color: #1a7a1a; }
+    .wp-input.wrong   { border-color: #cc0000; background: #ffe8e8; animation: shake 0.4s ease; }
+
+    /* --- Keyboard hint --- */
+    .kbd-hint {
+      font-size: 0.8rem;
+      color: rgba(0,100,20,0.45);
+      margin-top: 8px;
+    }
+    kbd {
+      background: #eee; border: 1px solid #ccc;
+      border-radius: 4px; padding: 1px 6px;
+      font-family: monospace; font-size: 0.85rem;
+    }
+
+    .bonus-flash {
+      position: fixed; top: 46%; left: 50%; transform: translate(-50%,-50%);
+      font-size: 2.6rem; font-weight: 900; color: #FFD700; z-index: 3000; pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+      animation: bonus-pop 1.3s ease forwards;
+    }
+    @keyframes bonus-pop {
+      0%   { opacity:0; transform:translate(-50%,-50%) scale(0.3); }
+      25%  { opacity:1; transform:translate(-50%,-62%) scale(1.25); }
+      65%  { opacity:1; transform:translate(-50%,-68%) scale(1); }
+      100% { opacity:0; transform:translate(-50%,-85%) scale(0.8); }
+    }
+
+    /* --- Ninja path strip --- */
+    .pitch-strip {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      border-radius: 14px;
+      padding: 12px 20px 10px; margin: 16px 40px 0;
+      border: 3px solid var(--ninja-gold-dark);
+      position: relative;
+    }
+    .pitch-top-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; direction: rtl;
+    }
+    .pitch-label { color: rgba(255,255,255,0.85); font-size: 0.82rem; font-weight: 700; }
+    .streak-info { color: #FFD700; font-size: 0.82rem; font-weight: 900; min-width: 120px; text-align: left; direction: ltr; }
+    .pitch-field {
+      height: 42px; border-radius: 8px; position: relative;
+      border: 2px solid rgba(255,215,0,0.35);
+      background: repeating-linear-gradient(90deg, #1a1a2e 0px, #1a1a2e 36px, #16213e 36px, #16213e 72px);
+      overflow: visible;
+    }
+    .pitch-goal { position: absolute; top: 5px; bottom: 5px; width: 22px;
+                  border: 2px solid rgba(255,215,0,0.5); }
+    .pitch-goal.left  { left:0;  border-left:none;  border-radius:0 5px 5px 0; }
+    .pitch-goal.right { right:0; border-right:none; border-radius:5px 0 0 5px; }
+    .pitch-centre-line { position:absolute; left:50%; top:0; bottom:0; width:1.5px; background:rgba(255,215,0,0.2); }
+    .pitch-ball {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      font-size: 1.4rem; line-height: 1;
+      transition: left 0.7s cubic-bezier(0.34,1.3,0.64,1);
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+    .pitch-goal-flash {
+      position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
+      background: rgba(255,215,0,0.4);
+      animation: goal-glow 1.2s ease forwards;
+    }
+    @keyframes goal-glow { 0%{opacity:0} 20%{opacity:1} 100%{opacity:0} }
+    .goal-shout {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 900; color: #FFD700; pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      animation: goal-pop 1.8s ease forwards;
+    }
+    @keyframes goal-pop {
+      0%  { opacity:0; transform:scale(0.4); }
+      20% { opacity:1; transform:scale(1.2); }
+      60% { opacity:1; transform:scale(1); }
+      100%{ opacity:0; transform:scale(0.8); }
+    }
+
+    /* --- Personal best --- */
+    .score-best { color: #c0a000 !important; }
+
+    /* --- Sequences Tab --- */
+    .seq-page { display:flex; flex-direction:column; gap:28px; }
+    .seq-card { max-width:760px; margin:auto; text-align:center; }
+
+    .seq-type-badge {
+      display:inline-block; padding:6px 20px; border-radius:30px;
+      font-size:0.85rem; font-weight:800; letter-spacing:0.5px;
+      margin-bottom:20px; text-transform:uppercase;
+    }
+    .seq-type-add  { background:#e8f5e9; color:#2e7d32; border:1.5px solid #a5d6a7; }
+    .seq-type-sub  { background:#fff3e0; color:#e65100; border:1.5px solid #ffcc80; }
+    .seq-type-mult { background:#ede7f6; color:#4527a0; border:1.5px solid #b39ddb; }
+
+    .seq-pitch-wrap {
+      position:relative; background: linear-gradient(135deg, #1a2a1a, #0d1a0d);
+      border-radius:16px; padding:22px 20px 18px;
+      margin-bottom:24px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.25);
+      overflow:hidden;
+      border: 2px solid rgba(255,215,0,0.2);
+    }
+    .seq-pitch-lines {
+      position:absolute; inset:0; pointer-events:none;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255,215,0,0.03) 0px, rgba(255,215,0,0.03) 40px,
+        transparent 40px, transparent 80px
+      );
+    }
+
+    .seq-track {
+      position:relative; z-index:1;
+      display:flex; align-items:center; justify-content:center;
+      gap:10px; flex-wrap:wrap;
+    }
+
+    .seq-ball {
+      width:68px; height:68px; border-radius:50%;
+      background: linear-gradient(135deg, #2a3a2a, #1a2a1a);
+      border:3px solid var(--ninja-gold-dark);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.35rem; font-weight:900; color: var(--ninja-gold);
+      position:relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35), inset 0 -3px 6px rgba(0,0,0,0.1);
+      flex-shrink:0;
+    }
+    .seq-ball::before, .seq-ball::after { display: none; }
+    .seq-ball.missing {
+      border:3px dashed var(--ninja-red);
+      background: #2a1a1a;
+      color:var(--ninja-red);
+      animation: seq-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes seq-pulse {
+      0%,100% { box-shadow:0 4px 12px rgba(230,0,18,0.25), 0 0 0 0 rgba(230,0,18,0.3); }
+      50%      { box-shadow:0 4px 12px rgba(230,0,18,0.35), 0 0 0 8px rgba(230,0,18,0); }
+    }
+    .seq-ball.correct-reveal {
+      background: linear-gradient(135deg, #1a3a1a, #0d2a0d); border-color:#2e7d32; color:#4ade80;
+      animation:none;
+    }
+
+    .seq-arrow {
+      font-size:1.4rem; color:rgba(255,215,0,0.75);
+      font-weight:900; flex-shrink:0; line-height:1;
+      display:flex; flex-direction:column; align-items:center; gap:3px;
+    }
+    .seq-arrow-op {
+      font-size:0.7rem; font-weight:800; color:rgba(255,215,0,0.9);
+      background:rgba(0,0,0,0.3); border-radius:8px;
+      padding:2px 6px; line-height:1.3;
+    }
+
+    .seq-step-hint {
+      background:#fff8e1; border:1.5px solid #ffe082;
+      border-radius:12px; padding:10px 20px;
+      font-size:0.95rem; font-weight:700; color:#6d4c00;
+      margin-bottom:16px; display:inline-block;
+    }
+
+    .seq-label { font-size:1.15rem; font-weight:800; color:var(--text); }
+    .seq-input-box {
+      width:110px; height:56px;
+      font-size:1.8rem; font-weight:900;
+      text-align:center; border-radius:14px;
+      border:2.5px solid #ddd; outline:none;
+      transition:border-color 0.2s;
+      font-family:'Heebo',sans-serif;
+    }
+    .seq-input-box:focus { border-color:var(--ninja-green); }
+    .seq-input-row { margin-bottom:8px; }
+
+    .seq-feedback {
+      min-height:28px; font-size:1.05rem; font-weight:700;
+      margin-top:12px; color:var(--ninja-red);
+    }
+
+    /* --- Daily challenge --- */
+    .daily-badge-pill {
+      display: inline-block; background: linear-gradient(135deg,#FFD700,#FFA000);
+      color: #4a1800; font-size: 0.72rem; font-weight: 900;
+      padding: 2px 10px; border-radius: 20px; margin-right: 6px;
+      vertical-align: middle; animation: pulse-glow 2s ease infinite;
+    }
+    @keyframes pulse-glow { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    .daily-progress { display:flex; justify-content:center; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+    .daily-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2.5px solid #ccc; background: #eee; transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 900; color: white;
+    }
+    .daily-dot.ok   { background: #1a7a1a; border-color: #1a7a1a; }
+    .daily-dot.fail { background: var(--ninja-red); border-color: var(--ninja-red); }
+    .daily-dot.cur  { border-color: var(--ninja-gold); border-width: 3px; animation: pulse-glow 0.8s infinite; }
+    .daily-done-msg {
+      background: linear-gradient(135deg,#FFD700,#FF8C00);
+      border-radius: 14px; padding: 18px 24px; text-align: center;
+      font-size: 1.1rem; font-weight: 900; color: #3a1000;
+      margin-bottom: 16px; display: none;
+    }
+    .daily-score-line { font-size: 2.2rem; font-weight: 900; color: var(--ninja-green-dark); margin: 6px 0 16px; }
+
+    /* --- Master Wu companion --- */
+    .master-wrap {
+      position: fixed; bottom: 16px; left: 18px; z-index: 500;
+      pointer-events: none;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .master-bubble {
+      background: white; border: 2.5px solid var(--ninja-green);
+      border-radius: 12px 12px 12px 3px;
+      padding: 7px 13px; font-size: 0.82rem; font-weight: 700;
+      color: var(--ninja-green-dark); max-width: 170px; text-align: center;
+      line-height: 1.35; direction: rtl;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      margin-bottom: 6px; opacity: 0; transition: opacity 0.35s;
+    }
+    .master-bubble.show { opacity: 1; }
+    .master-figure { animation: master-idle 3.5s ease-in-out infinite; }
+    .master-figure img, .master-figure canvas {
+      height: 120px; width: auto; object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    }
+    @keyframes master-idle   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    .master-figure.celebrate { animation: master-cel 0.45s ease infinite alternate; }
+    @keyframes master-cel    { from{transform:translateY(0) rotate(-6deg)} to{transform:translateY(-12px) rotate(6deg)} }
+    .master-figure.sad       { animation: master-sad 0.5s ease infinite alternate; }
+    @keyframes master-sad    { from{transform:rotate(-4deg)} to{transform:rotate(4deg)} }
+    .master-figure.goal      { animation: master-goal 0.3s ease infinite alternate; }
+    @keyframes master-goal   { from{transform:translateY(-14px) scale(1.08)} to{transform:translateY(2px) scale(0.94)} }
+
+    /* --- Floating ninja stars --- */
+    .float-balls { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .float-ball {
+      position: absolute; opacity: 0.045; font-size: 60px;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); }
+      100% { transform: translateY(-130px) rotate(360deg); }
+    }
+
+    /* --- Character images --- */
+    .ninja-char-img {
+      background: transparent;
+    }
+
+    /* ─── Scratch inline button ─── */
+    .scratch-open-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin: 18px auto 0;
+      padding: 8px 22px;
+      background: #fffde7;
+      color: #5a4200;
+      border: 2px solid #d4b84a;
+      border-radius: 24px;
+      font-size: 0.9rem; font-weight: 800;
+      font-family: 'Heebo', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.18s;
+    }
+    .scratch-open-btn:hover {
+      background: #fff8c5;
+      border-color: var(--ninja-green);
+      transform: translateY(-1px);
+    }
+
+    /* ─── Scratch Modal ─── */
+    .scratch-modal {
+      position: fixed;
+      z-index: 9000;
+      top: 120px; left: 50%;
+      transform: translateX(-50%);
+      background: #fffde7;
+      border: 2px solid #d4b84a;
+      border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+      width: 420px;
+      overflow: hidden;
+    }
+    .scratch-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #f5e9b8, #ede0a0);
+      border-bottom: 1.5px solid #d4b84a;
+      cursor: grab; gap: 12px;
+    }
+    .scratch-header:active { cursor: grabbing; }
+    .scratch-title { font-size: 0.88rem; font-weight: 800; color: #5a4200; }
+    .scratch-btn {
+      white-space: nowrap;
+      padding: 4px 12px; border-radius: 8px; border: 1.5px solid #c9a84c;
+      background: white; color: #5a4200;
+      font-size: 0.82rem; font-weight: 700;
+      font-family: 'Heebo', sans-serif;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .scratch-btn:hover { background: #fff8dc; }
+    .scratch-btn-close { padding: 4px 9px; }
+
+    .scratch-ta {
+      display: block; width: 100%;
+      height: 280px;
+      padding: 12px 16px;
+      font-size: 1.25rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      color: #1a1a2e;
+      direction: ltr; text-align: left;
+      resize: none; border: none; outline: none;
+      background:
+        linear-gradient(90deg, transparent 44px, rgba(220,80,80,0.3) 44px, rgba(220,80,80,0.3) 46px, transparent 46px),
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px, transparent 31px,
+          rgba(100,140,230,0.45) 31px, rgba(100,140,230,0.45) 32px
+        ),
+        #fffde7;
+      background-size: 100% 100%, 100% 32px, 100%;
+      line-height: 32px;
+      box-sizing: border-box;
+    }
+
+    .btn-secondary {
+      padding: 10px 28px;
+      background: linear-gradient(135deg, var(--ninja-green-dark), var(--ninja-green));
+      color: white; border: none; border-radius: 24px;
+      font-size: 0.95rem; font-weight: 700;
+      font-family: 'Heebo', inherit; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  </style>
+</head>
+<body>
+
+<div class="float-balls" id="floatBalls"></div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- Master Wu companion -->
+<div class="master-wrap" id="masterWrap">
+  <div class="master-bubble" id="masterBubble">קדימה אדם! 💪</div>
+  <div class="master-figure" id="masterFigure">
+    <img src="master-wu2.png" alt="מאסטר וו" class="ninja-char-img">
+  </div>
+</div>
+
+<!-- Treasure Modal -->
+<div class="treasure-overlay" id="treasureOverlay">
+  <div class="treasure-modal">
+    <button class="treasure-close-x" onclick="closeTreasure()" title="סגור">✕</button>
+    <span class="chest-emoji">🎁</span>
+    <div class="treasure-title" id="treasure-title">כל הכבוד, אדם! 🏆</div>
+    <div class="treasure-subtitle" id="treasure-subtitle">הגעת ל-15 נקודות!</div>
+    <span class="treasure-item-big" id="treasure-item-emoji">🗡️</span>
+    <div class="treasure-item-name" id="treasure-item-name">חרב הזהב</div>
+    <div class="treasure-item-desc" id="treasure-item-desc">חרב הזהב של הנינג'ה!</div>
+    <div class="kit-complete" id="kit-complete-msg">🥷 השלמת את כל ארסנל הנינג'ה — אתה לוחם אמיתי, אדם!</div>
+    <div class="kit-inventory" id="kit-inventory"></div>
+    <button class="btn-treasure-close" onclick="closeTreasure()">🥷 המשך להתאמן!</button>
+  </div>
+</div>
+
+<!-- Chest corner button -->
+<button class="chest-corner-btn" onclick="openCollection()" title="האוצר שלי">
+  🧰
+  <span class="chest-corner-badge" id="chest-badge"></span>
+</button>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-inner">
+    <img src="ninjago-logo2.png" class="header-logo" alt="לגו נינג'גו" style="height:60px;">
+  </div>
+</div>
+
+<!-- Score bar -->
+<div class="scorebar">
+  <div class="score-item">
+    <span class="score-num green" id="scoreCorrect">0</span>
+    🥷 מכות נינג'ה
+  </div>
+  <div class="score-item">
+    <span class="score-num orange" id="scoreTotal">0</span>
+    🔢 תרגילים
+  </div>
+  <div class="score-item">
+    <span class="score-num score-best" id="scoreBest">—</span>
+    ⭐ שיא אדם
+  </div>
+</div>
+
+<!-- Ninja Team Trophy Shelf -->
+<div id="ninja-shelf" class="ninja-shelf"></div>
+
+<!-- Ninja path (streak tracker) -->
+<div class="pitch-strip" id="pitchStrip">
+  <div class="pitch-top-row">
+    <span class="pitch-label">🥷 דרך הנינג'ה — 5 נכונות ברצף = ספינג'יצו!</span>
+    <span class="streak-info" id="streakInfo">רצף: 0 / 5</span>
+  </div>
+  <div class="pitch-field" id="pitchField">
+    <div class="pitch-goal left"></div>
+    <div class="pitch-goal right"></div>
+    <div class="pitch-centre-line"></div>
+    <div class="pitch-ball" id="pitchBall" style="left:calc(100% - 36px)">🥷</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('add-sub', this)">
+    <span class="tab-icon">➕➖</span>חיבור וחיסור
+  </button>
+  <button class="tab-btn" onclick="switchTab('mult', this)">
+    <span class="tab-icon">✖️÷</span>כפל וחילוק
+  </button>
+  <button class="tab-btn" onclick="switchTab('word', this)">
+    <span class="tab-icon">📖</span>בעיות מילוליות
+  </button>
+  <button class="tab-btn" onclick="switchTab('fractions', this)">
+    <span class="tab-icon">🍕</span>שברים
+  </button>
+  <button class="tab-btn" onclick="switchTab('seq', this)">
+    <span class="tab-icon">🔢</span>סדרות
+  </button>
+  <button class="tab-btn" onclick="switchTab('ops', this)">
+    <span class="tab-icon">⚡</span>סדר פעולות
+  </button>
+  <button class="tab-btn" onclick="switchTab('daily', this)" id="tab-daily">
+    <span class="tab-icon">⭐</span><span class="daily-badge-pill" id="daily-badge-pill">חדש!</span>אתגר יומי
+  </button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ======= TAB 1: Addition & Subtraction (3-digit with carries) ======= -->
+  <div class="tab-panel active" id="panel-add-sub">
+    <div class="two-col">
+
+      <div class="exercise-card">
+        <div class="diff-badge">⭐⭐⭐ רמה מתקדמת | מספרים תלת-ספרתיים עם המרות</div>
+        <div class="ex-type-label" id="as-type-label">חיבור</div>
+        <div class="q-counter" id="as-q-counter">שאלה 1</div>
+
+        <div class="ivm-wrap">
+          <!-- Row: carry -->
+          <div class="ivm-row ivm-carry-row">
+            <div></div>
+            <div id="as-top-hundreds" style="display:flex;justify-content:center;align-items:flex-end;"></div>
+            <div id="as-top-tens" style="display:flex;justify-content:center;align-items:flex-end;"></div>
+            <div id="as-top-units" style="display:flex;justify-content:center;align-items:flex-end;"></div>
+          </div>
+
+          <!-- Row: Number A -->
+          <div class="ivm-row">
+            <div></div>
+            <div class="ivm-num" id="as-a-hundreds"></div>
+            <div class="ivm-num" id="as-a-tens"></div>
+            <div class="ivm-num" id="as-a-units"></div>
+          </div>
+
+          <!-- Row: op + Number B -->
+          <div class="ivm-row">
+            <div class="ivm-op" id="as-op-disp"></div>
+            <div class="ivm-num" id="as-b-hundreds"></div>
+            <div class="ivm-num" id="as-b-tens"></div>
+            <div class="ivm-num" id="as-b-units"></div>
+          </div>
+
+          <!-- Line -->
+          <div class="ivm-row"><div class="ivm-line"></div></div>
+
+          <!-- Row: answer inputs -->
+          <div class="ivm-row">
+            <div></div>
+            <div style="display:flex;justify-content:center;">
+              <input class="dig-input" id="as-ans-hundreds" type="text" maxlength="1"
+                placeholder="?" onkeydown="digKey(event,'as-ans-tens')" />
+            </div>
+            <div style="display:flex;justify-content:center;">
+              <input class="dig-input" id="as-ans-tens" type="text" maxlength="1"
+                placeholder="?" onkeydown="digKey(event,'as-ans-units')" />
+            </div>
+            <div style="display:flex;justify-content:center;">
+              <input class="dig-input" id="as-ans-units" type="text" maxlength="1"
+                placeholder="?" onkeydown="if(event.key==='Enter') checkAS()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="kbd-hint">מלא מימין לשמאל · <kbd>Enter</kbd> = בדוק · תשובה נכונה עוברת אוטומטית</div>
+        <div class="feedback" id="as-feedback"></div>
+        <div class="btn-row">
+          <button class="btn btn-next" id="as-next-btn" onclick="nextAS()" disabled>הבא 🥷</button>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3 id="as-tip-title">💡 חיבור עם מעבר — שלבים</h3>
+        <ul id="as-tip-list">
+          <li>חשב את סכום ספרות היחידות (ימין)</li>
+          <li>אם הסכום ≥ 10 — כתוב 1 בתיבת המעבר הקטנה</li>
+          <li>כתוב רק את ספרת היחידות של הסכום בתשובה</li>
+          <li>חשב עשרות + עשרות + המעבר וכתוב בתשובה</li>
+          <li>חשב מאות + מאות + המעבר וכתוב בתשובה</li>
+        </ul>
+        <div id="as-tip-example" style="background:#1a2a1a;border-radius:10px;padding:16px 20px;margin-top:18px;direction:ltr;text-align:left;">
+          <div style="font-family:'Courier New',monospace;font-size:1.5rem;color:white;line-height:1.9;">
+            <span style="color:#FFD700;font-size:1.1rem;font-family:'Segoe UI',Arial;">מעבר</span><br>
+            &nbsp;<sup style="color:#FFD700;font-size:1.1rem;">1</sup>&nbsp;<sup style="color:#FFD700;font-size:1.1rem;">1</sup>&nbsp;<br>
+            &nbsp;&nbsp;3&nbsp;4&nbsp;7<br>
+            +&nbsp;2&nbsp;8&nbsp;6<br>
+            <span style="display:block;border-top:2px solid rgba(255,215,0,0.5);margin:4px 0;"></span>
+            &nbsp;&nbsp;6&nbsp;3&nbsp;3
+          </div>
+          <p style="font-size:0.88rem;opacity:0.8;margin-top:8px;color:white;font-family:'Segoe UI',Arial;direction:rtl;text-align:right;">
+            7+6=13 → כותבים 3, מעבר 1<br>
+            1+4+8=13 → כותבים 3, מעבר 1<br>
+            1+3+2=6 → תשובה: 633 ✔
+          </p>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="scratch-open-btn" onclick="scratchToggle()">✏️ טיוטה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= TAB 2: Multiplication & Division (mixed) ======= -->
+  <div class="tab-panel" id="panel-mult">
+    <div style="max-width:520px;margin:auto;">
+      <div class="exercise-card">
+        <div class="diff-badge" id="md-type-badge">✖️ כפל</div>
+        <div class="q-counter" id="md-q-counter">שאלה 1</div>
+        <div id="md-problem-area"></div>
+        <div class="feedback" id="md-feedback"></div>
+        <div class="btn-row">
+          <button class="btn" onclick="checkMultDiv()">בדוק ✓</button>
+          <button class="btn btn-next" id="md-next-btn" onclick="nextMultDiv()" disabled>הבא 🥷</button>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <button class="scratch-open-btn" onclick="scratchToggle()">✏️ טיוטה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= TAB 3: Word Problems ======= -->
+  <div class="tab-panel" id="panel-word">
+    <div class="two-col">
+
+      <div class="exercise-card">
+        <div class="diff-badge">⭐⭐ בעיות מילוליות — חיבור, חיסור וחילוק</div>
+        <div class="q-counter" id="wp-q-counter">שאלה 1</div>
+        <div id="wp-op-badge" class="wp-op-badge div">חילוק ÷</div>
+
+        <div class="word-problem-box">
+          <span class="wp-icon" id="wp-icon">🥷</span>
+          <span id="wp-text"></span>
+        </div>
+
+        <div class="wp-answer-row">
+          <span>התשובה:</span>
+          <input type="number" class="wp-input" id="wp-input"
+            placeholder="?" min="0" max="9999"
+            onkeydown="if(event.key==='Enter') checkWP()" />
+          <span id="wp-unit"></span>
+        </div>
+
+        <div class="kbd-hint"><kbd>Enter</kbd> = בדוק · תשובה נכונה עוברת אוטומטית</div>
+        <div class="feedback" id="wp-feedback"></div>
+        <div class="btn-row">
+          <button class="btn btn-next" id="wp-next-btn" onclick="nextWP()" disabled>הבא 🥷</button>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>💡 איך פותרים בעיית חילוק?</h3>
+        <ul>
+          <li>קרא את השאלה שוב לאט</li>
+          <li>מצא את המספר הגדול (הכמות הכוללת)</li>
+          <li>מצא למה מחלקים (מספר קבוצות / אנשים)</li>
+          <li>כתוב: כמות כוללת ÷ מספר חלקים = ?</li>
+          <li>השתמש בלוח הכפל הפוך לעזרה</li>
+        </ul>
+        <h3 style="margin-top:22px;">📝 דוגמה</h3>
+        <div style="background:#1a2a1a;border-radius:10px;padding:14px 18px;margin-top:10px;font-size:0.95rem;line-height:1.7;color:white;">
+          "24 שוריקנים מחולקים ל-4 נינג'ות"<br>
+          <strong style="color:var(--ninja-gold)">24 ÷ 4 = 6</strong> שוריקנים לכל נינג'ה ✔
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="scratch-open-btn" onclick="scratchToggle()">✏️ טיוטה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= TAB 4: Fractions ======= -->
+  <div class="tab-panel" id="panel-fractions">
+    <div class="frac-page">
+
+      <!-- Intro card -->
+      <div class="frac-intro-card">
+        <h2>🍕 מה זה שבר?</h2>
+        <p>
+          שבר מראה <strong>חלק מתוך שלם</strong>.<br>
+          כמו שפיצה שלמה נחתכת לחתיכות שוות — שבר מראה כמה חתיכות לקחנו מתוך הכל.
+        </p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap;">
+          <div class="frac-fraction-display">
+            <span class="fnum">2</span>
+            <div class="fline"></div>
+            <span class="fden">4</span>
+            <span class="flabel green">← מונה: כמה לקחנו</span>
+            <span class="flabel dark">← מכנה: כמה חלקים בסך הכל</span>
+          </div>
+          <div id="frac-intro-svg" style="display:inline-block;"></div>
+          <div style="text-align:right;max-width:200px;">
+            <p style="font-size:1rem;color:var(--text);line-height:1.8;font-weight:600;">
+              ⬆ <span style="color:var(--ninja-green);font-weight:900;">מונה</span> — כמה חלקים צבועים<br>
+              ⬇ <span style="color:var(--ninja-green-dark);font-weight:900;">מכנה</span> — לכמה חלקים חילקנו
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Builder + Practice -->
+      <div class="frac-main">
+
+        <!-- Interactive Builder -->
+        <div class="frac-builder-card">
+          <h3>🔧 בנה שבר בעצמך</h3>
+          <div class="frac-builder-controls">
+            <div class="frac-ctrl-group">
+              <span class="frac-ctrl-label green">מונה</span>
+              <div class="frac-ctrl-btns">
+                <button class="frac-step-btn green" onclick="fracStep('num',-1)">−</button>
+                <span class="frac-ctrl-num green" id="fb-num">1</span>
+                <button class="frac-step-btn green" onclick="fracStep('num',1)">+</button>
+              </div>
+            </div>
+            <div class="frac-divider-line"></div>
+            <div class="frac-ctrl-group">
+              <span class="frac-ctrl-label dark">מכנה</span>
+              <div class="frac-ctrl-btns">
+                <button class="frac-step-btn dark" onclick="fracStep('den',-1)">−</button>
+                <span class="frac-ctrl-num dark" id="fb-den">2</span>
+                <button class="frac-step-btn dark" onclick="fracStep('den',1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="frac-name-badge" id="fb-name">חצי</div>
+          <div class="frac-canvas" id="fb-canvas"></div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-top:14px;">
+            לחץ + ו− כדי לשנות את המספרים ולראות כיצד השבר משתנה
+          </p>
+        </div>
+
+        <!-- Practice (visual) -->
+        <div class="frac-practice-card">
+          <h3>✏️ תרגול — איזה שבר זה?</h3>
+          <p class="frac-q-sub">הסתכל על התמונה ובחר את השבר הנכון</p>
+          <div id="frac-practice-svg" style="display:flex;justify-content:center;gap:16px;margin-bottom:8px;"></div>
+          <div class="frac-mc-grid" id="frac-mc-grid"></div>
+          <div class="feedback" id="frac-feedback" style="margin-top:14px;"></div>
+          <div class="frac-score-row">
+            <div>✅ נכון: <span class="green" id="frac-score-right">0</span></div>
+            <div>❌ טעות: <span class="red" id="frac-score-wrong">0</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Fraction Exercises (addition, comparison, etc.) -->
+      <div class="frac-main">
+        <div class="frac-exercise-card">
+          <h3>🧮 תרגילי שברים — חיבור וחיסור</h3>
+          <div class="diff-badge">⭐⭐ שברים עם אותו מכנה ומכנים שונים</div>
+          <div id="frac-ex-area"></div>
+          <div class="feedback" id="frac-ex-feedback" style="margin-top:14px;"></div>
+          <div class="btn-row">
+            <button class="btn btn-next" id="frac-ex-next" onclick="nextFracEx()" disabled>הבא 🥷</button>
+          </div>
+        </div>
+
+        <div class="frac-exercise-card">
+          <h3>⚖️ השוואת שברים</h3>
+          <div class="diff-badge">⭐⭐ מי גדול יותר?</div>
+          <div id="frac-cmp-area"></div>
+          <div class="feedback" id="frac-cmp-feedback" style="margin-top:14px;"></div>
+          <div class="btn-row">
+            <button class="btn btn-next" id="frac-cmp-next" onclick="nextFracCmp()" disabled>הבא 🥷</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- New exercises: Equivalent Fractions + Fraction of a Group -->
+      <div class="frac-main">
+
+        <div class="frac-exercise-card">
+          <h3>🔗 שברים שקולים</h3>
+          <div class="diff-badge">⭐⭐ מצא את המספר החסר</div>
+          <div id="frac-eq-area"></div>
+          <div class="feedback" id="frac-eq-feedback" style="margin-top:14px;"></div>
+          <div class="btn-row">
+            <button class="btn btn-next" id="frac-eq-next" onclick="nextFracEq()" disabled>הבא 🥷</button>
+          </div>
+        </div>
+
+        <div class="frac-exercise-card">
+          <h3>👥 חלק מקבוצה</h3>
+          <div class="diff-badge">⭐⭐ חשב כמה זה</div>
+          <div id="frac-grp-area"></div>
+          <div class="feedback" id="frac-grp-feedback" style="margin-top:14px;"></div>
+          <div class="btn-row">
+            <button class="btn btn-next" id="frac-grp-next" onclick="nextFracGrp()" disabled>הבא 🥷</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Complete to Whole — centered single card -->
+      <div style="max-width:560px;margin:0 auto;">
+        <div class="frac-exercise-card">
+          <h3>✅ השלמה לשלם</h3>
+          <div class="diff-badge">⭐⭐ כמה חסר כדי להגיע ל-1?</div>
+          <div id="frac-whole-area"></div>
+          <div class="feedback" id="frac-whole-feedback" style="margin-top:14px;"></div>
+          <div class="btn-row">
+            <button class="btn btn-next" id="frac-whole-next" onclick="nextFracWhole()" disabled>הבא 🥷</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <div class="frac-gallery-card">
+        <h3>📚 השברים שצריך להכיר</h3>
+        <div class="frac-gallery" id="frac-gallery"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======= TAB 5: Sequences ======= -->
+  <div class="tab-panel" id="panel-seq">
+    <div class="seq-page">
+
+      <div class="exercise-card seq-card">
+        <div class="seq-pitch-wrap">
+          <div class="seq-pitch-lines"></div>
+          <div class="seq-track" id="seq-track"></div>
+        </div>
+
+        <div class="seq-step-hint" id="seq-step-hint" style="display:none"></div>
+
+        <div class="seq-input-row">
+          <label class="seq-label">מה המספר החסר?</label>
+          <div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-top:10px">
+            <input id="seq-ans" type="number" class="seq-input-box"
+              onkeydown="if(event.key==='Enter')seqCheck()" placeholder="?" min="0" max="999" />
+          </div>
+        </div>
+
+        <div id="seq-feedback" class="seq-feedback"></div>
+        <div style="text-align:center">
+          <button id="seq-next-btn" class="btn-secondary" onclick="seqNext()" style="display:none;margin-top:14px">שאלה הבאה ▶</button>
+        </div>
+        <div style="text-align:center;margin-top:10px">
+          <button class="scratch-open-btn" onclick="scratchToggle()">✏️ טיוטה</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======= TAB 6: Daily Challenge ======= -->
+  <div class="tab-panel" id="panel-daily">
+    <div style="max-width:580px;margin:auto;">
+
+      <div class="exercise-card">
+        <div class="diff-badge" id="daily-diff-badge">⭐⭐⭐ אתגר יומי — 10 שאלות</div>
+
+        <div class="daily-done-msg" id="daily-done-msg">
+          🏆 כל הכבוד אדם — השלמת את האתגר היומי!
+          <div class="daily-score-line" id="daily-score-line"></div>
+          <div style="font-size:0.9rem;color:#5a2800;">בוא שוב מחר לאתגר חדש! 💪</div>
+        </div>
+
+        <div class="daily-progress" id="daily-progress"></div>
+
+        <div class="ex-type-label" id="daily-type-label">שאלה</div>
+        <div class="q-counter" id="daily-q-counter">שאלה 1 מתוך 10</div>
+
+        <div id="daily-problem-area" style="margin:18px 0;"></div>
+
+        <div class="kbd-hint"><kbd>Enter</kbd> = בדוק · תשובה נכונה עוברת אוטומטית</div>
+        <div class="feedback" id="daily-feedback"></div>
+        <div class="btn-row">
+          <button class="btn btn-next" id="daily-next-btn" onclick="nextDaily()" disabled>הבא 🥷</button>
+        </div>
+        <div style="text-align:center;margin-top:10px">
+          <button class="scratch-open-btn" onclick="scratchToggle()">✏️ טיוטה</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======= TAB 7: Order of Operations ======= -->
+  <div class="tab-panel" id="panel-ops">
+    <div style="max-width:600px;margin:auto;">
+      <div class="exercise-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:1.15rem;font-weight:800;color:var(--ninja-dark)">⚡ סדר פעולות חשבון</span>
+          <span class="q-counter" id="ops-q-counter">שאלה 1</span>
+        </div>
+
+        <div id="ops-expr" class="ops-expression" dir="ltr"></div>
+
+        <div class="ops-answer-row">
+          <span class="ops-equals">=</span>
+          <input type="text" id="ops-ans" class="ops-ans-input" maxlength="4"
+            placeholder="?" inputmode="numeric"
+            onkeydown="if(event.key==='Enter') checkOps()" />
+        </div>
+
+        <div id="ops-feedback" class="feedback" style="text-align:center;min-height:28px;"></div>
+
+        <div class="btn-row" style="gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-next" id="ops-next-btn" onclick="opsNext()" style="display:none">הבא 🥷</button>
+          <button class="btn" id="ops-hint-btn" onclick="toggleOpsHint()"
+            style="background:#f0c040;color:#5a3a00;border:none;">💡 רמז</button>
+          <button class="scratch-open-btn" onclick="scratchToggle()">✏️ טיוטה</button>
+        </div>
+
+        <div class="ops-hint-box" id="ops-hint-box" style="display:none">
+          <div class="ops-hint-title">📋 סדר פעולות חשבון:</div>
+          <ol>
+            <li>סוגריים <strong>(  )</strong> — ראשונים תמיד</li>
+            <li>כפל <strong>×</strong> — לפני חיבור וחיסור</li>
+            <li>חיבור <strong>+</strong> וחיסור <strong>−</strong> — משמאל לימין</li>
+          </ol>
+          <div class="ops-steps" id="ops-steps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+// =======================================
+//  SCORE
+// =======================================
+let scoreCorrect = 0, scoreTotal = 0;
+let sessionMilestones = 0;
+let pendingAdvance = null;
+
+function getTotalCollected() {
+  return parseInt(localStorage.getItem('adam_collection') || '0', 10);
+}
+function saveTotalCollected(n) {
+  localStorage.setItem('adam_collection', n);
+  updateChestBadge();
+}
+function updateChestBadge() {
+  const n = getTotalCollected();
+  const badge = document.getElementById('chest-badge');
+  if (!badge) return;
+  if (n > 0) { badge.textContent = n; badge.style.display = 'flex'; }
+  else        { badge.style.display = 'none'; }
+}
+
+function addScore(correct, advanceFn) {
+  scoreTotal++;
+  if (correct) {
+    scoreCorrect++;
+    const milestone = Math.floor(scoreCorrect / 10);
+    if (milestone > sessionMilestones) {
+      sessionMilestones = milestone;
+      const newTotal = getTotalCollected() + 1;
+      saveTotalCollected(newTotal);
+      pendingAdvance = advanceFn || null;
+      setTimeout(() => openTreasure(newTotal), 900);
+    } else if (advanceFn) {
+      setTimeout(advanceFn, 1400);
+    }
+  }
+  document.getElementById('scoreTotal').textContent   = scoreTotal;
+  document.getElementById('scoreCorrect').textContent = scoreCorrect;
+  updatePitch(correct);
+  updateBest();
+}
+
+// =======================================
+//  TREASURE CHEST — Ninja weapons
+// =======================================
+const treasureItems = [
+  // נשקים
+  { emoji: '🗡️',  name: 'חרב הזהב',        desc: 'חרב הזהב האגדית — נשק הנינג\'ה הראשון שלך!' },
+  { emoji: '🌀',  name: 'שוריקן הקרח',      desc: 'שוריקן הקרח של זיין — חד וקפוא!' },
+  { emoji: '🏹',  name: 'קשת האש',          desc: 'קשת האש של קאי — יורה להבות!' },
+  { emoji: '⚡',  name: 'נונצ\'קו הברק',    desc: 'נונצ\'קו הברק של ג\'יי — מרעים ומבריק!' },
+  { emoji: '🔱',  name: 'חנית האדמה',       desc: 'חנית האדמה של קול — חזקה כסלע!' },
+  { emoji: '🪃',  name: 'בומרנג הפלדה',     desc: 'בומרנג פלדה שתמיד חוזר אלייך!' },
+  { emoji: '🗜️', name: 'אגרוף הברזל',      desc: 'אגרוף הברזל של לוחם ידיים ריקות!' },
+  { emoji: '🪖',  name: 'קסדת הנינג\'ה',    desc: 'קסדת הנינג\'ה — מגנה על ראשך בקרב!' },
+  // שריון וציוד
+  { emoji: '🛡️', name: 'מגן הדרקון',       desc: 'מגן הדרקון האגדי — אף חץ לא יעבור!' },
+  { emoji: '🥋',  name: 'חגורת המאסטר',    desc: 'חגורת האימון השחורה של המאסטר!' },
+  { emoji: '🧤',  name: 'כפפות הקרב',       desc: 'כפפות הקרב — מחזקות כל מכה!' },
+  { emoji: '👟',  name: 'נעלי הרוח',        desc: 'נעלי הרוח — מהירות כמו הרוח!' },
+  { emoji: '🎒',  name: 'תיק המשימה',       desc: 'תיק המשימה של נינג\'ה בשטח!' },
+  // פריטי כוח
+  { emoji: '🔮',  name: 'כדור הגביש',       desc: 'כדור הגביש של מאסטר וו — רואה הכל!' },
+  { emoji: '🎋',  name: 'מקל המאסטר',      desc: 'מקל הבמבוק של מאסטר וו עצמו!' },
+  { emoji: '💎',  name: 'אבן הנינג\'ה',     desc: 'אבן הנינג\'ה הנדירה — כוח אינסופי!' },
+  { emoji: '📿',  name: 'שרשרת הכוח',      desc: 'שרשרת הכוח שחובשים רק האמיצים!' },
+  { emoji: '🏺',  name: 'קנקן הזהב',        desc: 'קנקן הזהב מהמקדש הסודי!' },
+  { emoji: '🗝️', name: 'מפתח המקדש',      desc: 'מפתח המקדש הנסתר של הנינג\'ות!' },
+  // כלי רכב
+  { emoji: '🐉',  name: 'דרקון לויד',       desc: 'הדרקון הירוק של לויד — עף ונוסע!' },
+  { emoji: '🏍️', name: 'אופנוע האש',       desc: 'אופנוע האש המהיר של קאי!' },
+  { emoji: '🦅',  name: 'נשר הקרח',         desc: 'נשר הקרח הלבן של זיין!' },
+  { emoji: '🚤',  name: 'סירת הברק',        desc: 'סירת הברק של ג\'יי — שוברת גלים!' },
+  { emoji: '🛸',  name: 'צלחת הנינג\'ה',   desc: 'הצלחת הטסה הסודית של הצוות!' },
+  // כוחות מיוחדים
+  { emoji: '✨',  name: 'ספינג\'יצו',       desc: 'כוח הספינג\'יצו — הכוח הגדול ביותר!' },
+  { emoji: '🌪️', name: 'סופת הנינג\'ה',   desc: 'סופה שמגיעה רק לנינג\'ות מאסטר!' },
+  { emoji: '🔥',  name: 'להב האש הנצחי',   desc: 'אש שלעולם לא כובה — של קאי!' },
+  { emoji: '❄️',  name: 'קרח הנצח',        desc: 'קרח שלעולם לא נמס — של זיין!' },
+  // אגדי
+  { emoji: '🌟',  name: 'כוח הזהב',         desc: 'כוח הזהב האגדי של לויד — נדיר מאוד!' },
+  { emoji: '👑',  name: 'כתר הנינג\'ה',     desc: 'כתר הנינג\'ה הגדול — מגיע לך, אדם!' },
+];
+
+function buildInventory(earned) {
+  const inv = document.getElementById('kit-inventory');
+  inv.innerHTML = '';
+  treasureItems.forEach((it, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'kit-slot ' + (i < earned ? 'earned' : 'empty');
+    slot.textContent = i < earned ? it.emoji : '🔒';
+    slot.title = i < earned ? it.name + ': ' + it.desc : '???';
+    inv.appendChild(slot);
+  });
+  document.getElementById('kit-complete-msg').style.display =
+    earned >= treasureItems.length ? 'block' : 'none';
+}
+
+function openTreasure(total) {
+  const idx    = Math.min(total - 1, treasureItems.length - 1);
+  const item   = treasureItems[idx];
+  const earned = Math.min(total, treasureItems.length);
+
+  document.querySelector('.chest-emoji').textContent = '🎁';
+  document.getElementById('treasure-title').textContent = 'כל הכבוד, אדם! 🏆';
+  document.getElementById('treasure-subtitle').textContent =
+    'פריט ' + earned + ' מתוך ' + treasureItems.length + ' — קיבלת נשק חדש!';
+
+  const bigEl = document.getElementById('treasure-item-emoji');
+  bigEl.style.cssText =
+    'display:inline-flex;align-items:center;justify-content:center;' +
+    'width:124px;height:124px;border-radius:24px;' +
+    'background:linear-gradient(135deg,#1a2a1a,#0d1a0d);border:5px solid var(--ninja-gold);' +
+    'margin-bottom:8px;animation:item-spin 0.7s ease 0.35s both;font-size:5rem;line-height:1;';
+  bigEl.textContent = item.emoji;
+  bigEl.style.display = '';
+
+  document.getElementById('treasure-item-name').style.display = '';
+  document.getElementById('treasure-item-name').textContent = item.name;
+  document.getElementById('treasure-item-desc').style.display = '';
+  document.getElementById('treasure-item-desc').textContent = item.desc;
+
+  buildInventory(earned);
+  document.getElementById('treasureOverlay').classList.add('open');
+  launchConfetti();
+}
+
+function openCollection() {
+  const earned = Math.min(getTotalCollected(), treasureItems.length);
+
+  document.querySelector('.chest-emoji').textContent = '🧰';
+  document.getElementById('treasure-title').textContent = 'האוצר שלי';
+  document.getElementById('treasure-subtitle').textContent =
+    earned === 0
+      ? 'פתור 15 תרגילים נכונים כדי לקבל את הפריט הראשון!'
+      : 'אספת ' + earned + ' פריטים מתוך ' + treasureItems.length;
+
+  document.getElementById('treasure-item-emoji').style.display = 'none';
+  document.getElementById('treasure-item-name').style.display  = 'none';
+  document.getElementById('treasure-item-desc').style.display  = 'none';
+
+  buildInventory(earned);
+  document.getElementById('treasureOverlay').classList.add('open');
+}
+
+function closeTreasure() {
+  document.getElementById('treasureOverlay').classList.remove('open');
+  if (pendingAdvance) {
+    const fn = pendingAdvance;
+    pendingAdvance = null;
+    setTimeout(fn, 350);
+  }
+}
+
+// =======================================
+//  TABS
+// =======================================
+function switchTab(id, btn) {
+  stopTimer();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'daily') renderDailyQ();
+  if (id === 'ops' && !opsQ) renderOps();
+}
+
+// =======================================
+//  CONFETTI
+// =======================================
+function launchConfetti() {
+  const c = document.getElementById('confettiContainer');
+  c.innerHTML = '';
+  const colors = ['#009f28','#0095fc','#e60012','#FFD700','#FFFFFF','#1a1a2e'];
+  const emojis = ['🥷','⭐','🗡️','⚡','🌀'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    if (Math.random() < 0.3) {
+      p.style.cssText = 'font-size:22px;background:transparent;width:auto;height:auto;';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    } else {
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.borderRadius = Math.random() < 0.5 ? '50%' : '2px';
+    }
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    p.style.animationDelay   = (Math.random() * 0.6) + 's';
+    c.appendChild(p);
+  }
+  setTimeout(() => c.innerHTML = '', 3500);
+}
+
+// =======================================
+//  HELPERS
+// =======================================
+const correctMsgs = [
+  '🥷 ספינג\'יצו!! כל הכבוד, אדם!',
+  '🏆 מעולה, אדם — אתה נינג\'ה אמיתי!',
+  '🎉 נכון לגמרי, אדם! כך לוחמים!',
+  '⭐ פנטסטי, אדם! המשך ככה!',
+  '🎯 בול! אדם — מאסטר נינג\'ה!',
+  '⚡ מדהים, אדם! כוח הנינג\'ה איתך!',
+  '🌟 וואו אדם, חשבת נכון!',
+  '👏 יופי אדם — מאסטר וו גאה בך!',
+];
+const wrongMsgs = (ans) => [
+  '❌ לא נכון, אדם. התשובה הנכונה: ' + ans,
+  '😅 כמעט, אדם! תשובה נכונה: ' + ans,
+  '⚠️ לא בדיוק, אדם... ' + ans + ' זו התשובה.',
+];
+
+function setFeedback(id, correct, correctAns) {
+  stopTimer();
+  const el = document.getElementById(id);
+  let msg;
+  if (correct) {
+    el.className = 'feedback correct';
+    msg = correctMsgs[Math.floor(Math.random() * correctMsgs.length)];
+    el.textContent = msg;
+    launchConfetti();
+    masterReact('celebrate', msg);
+  } else {
+    el.className = 'feedback wrong';
+    const msgs = wrongMsgs(correctAns);
+    msg = msgs[Math.floor(Math.random() * msgs.length)];
+    el.textContent = msg;
+    masterReact('sad', '😓 לא נורא אדם, נינג\'ה לא מוותר!');
+  }
+}
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+// =======================================
+//  TAB 1 — ADDITION & SUBTRACTION (3-digit)
+// =======================================
+let asQ = {}, asCount = 1, asBorrowed = false;
+
+function genAS() {
+  let a, b, op = Math.random() < 0.5 ? '+' : '-';
+  if (op === '+') {
+    // 3-digit addition, may have 0, 1 or 2 carries
+    do {
+      a = rand(100, 899);
+      b = rand(100, 899);
+    } while (a + b > 999 || countCarries(a, b) === 0);
+  } else {
+    // 3-digit subtraction with at least one borrow
+    do {
+      a = rand(200, 999);
+      b = rand(100, a - 100);
+    } while (a - b < 100 || countBorrows(a, b) === 0);
+  }
+  return { a, b, op, ans: op === '+' ? a + b : a - b };
+}
+
+function countCarries(a, b) {
+  let carries = 0, carry = 0;
+  for (let i = 0; i < 3; i++) {
+    const sum = (a % 10) + (b % 10) + carry;
+    if (sum >= 10) { carries++; carry = 1; } else { carry = 0; }
+    a = Math.floor(a / 10);
+    b = Math.floor(b / 10);
+  }
+  return carries;
+}
+
+function countBorrows(a, b) {
+  let borrows = 0;
+  let da = [a % 10, Math.floor(a/10) % 10, Math.floor(a/100)];
+  let db = [b % 10, Math.floor(b/10) % 10, Math.floor(b/100)];
+  for (let i = 0; i < 3; i++) {
+    if (da[i] < db[i]) {
+      borrows++;
+      if (i < 2) { da[i] += 10; da[i+1]--; }
+    }
+  }
+  return borrows;
+}
+
+function digKey(e, nextId) {
+  if (e.key >= '0' && e.key <= '9') {
+    setTimeout(() => document.getElementById(nextId).focus(), 30);
+  }
+  if (e.key === 'Enter') checkAS();
+}
+
+function renderAS() {
+  const q = asQ;
+  const isAdd = q.op === '+';
+  asBorrowed = false;
+
+  document.getElementById('as-type-label').textContent =
+    isAdd ? '➕ חיבור עם מעברים' : '➖ חיסור עם המרות';
+  document.getElementById('as-q-counter').textContent = 'שאלה ' + asCount;
+
+  const aH = Math.floor(q.a / 100), aT = Math.floor(q.a / 10) % 10, aU = q.a % 10;
+  const bH = Math.floor(q.b / 100), bT = Math.floor(q.b / 10) % 10, bU = q.b % 10;
+
+  if (isAdd) {
+    document.getElementById('as-a-hundreds').innerHTML = aH;
+    document.getElementById('as-a-tens').innerHTML     = aT;
+    document.getElementById('as-a-units').innerHTML    = aU;
+  } else {
+    // Subtraction: top digits are clickable to toggle strikethrough
+    const cd = (d) => `<span class="crossable-digit" onclick="this.classList.toggle('digit-crossed')">${d}</span>`;
+    document.getElementById('as-a-hundreds').innerHTML = cd(aH);
+    document.getElementById('as-a-tens').innerHTML     = cd(aT);
+    document.getElementById('as-a-units').innerHTML    = cd(aU);
+  }
+  document.getElementById('as-op-disp').textContent = q.op;
+  document.getElementById('as-b-hundreds').textContent = bH;
+  document.getElementById('as-b-tens').textContent  = bT;
+  document.getElementById('as-b-units').textContent = bU;
+
+  const topH = document.getElementById('as-top-hundreds');
+  const topT = document.getElementById('as-top-tens');
+  const topU = document.getElementById('as-top-units');
+  topH.innerHTML = ''; topT.innerHTML = ''; topU.innerHTML = '';
+
+  if (isAdd) {
+    // carry inputs for tens and hundreds columns
+    topT.innerHTML =
+      `<div class="carry-wrap">` +
+      `<span class="carry-label">מעבר</span>` +
+      `<input class="carry-input" id="as-carry-tens" type="text" maxlength="1" placeholder="?" ` +
+      `onkeydown="digKey(event,'as-ans-hundreds')" title="מעבר מיחידות" />` +
+      `</div>`;
+    topH.innerHTML =
+      `<div class="carry-wrap">` +
+      `<span class="carry-label">מעבר</span>` +
+      `<input class="carry-input" id="as-carry-hundreds" type="text" maxlength="1" placeholder="?" ` +
+      `onkeydown="digKey(event,'as-ans-hundreds')" title="מעבר מעשרות" />` +
+      `</div>`;
+    document.getElementById('as-tip-title').textContent = '💡 חיבור עם מעברים — שלבים';
+    document.getElementById('as-tip-list').innerHTML =
+      '<li>חשב סכום ספרות היחידות</li>' +
+      '<li>אם הסכום ≥ 10 — כתוב <strong>1</strong> בתיבת המעבר</li>' +
+      '<li>כתוב רק ספרת היחידות של הסכום בתשובה</li>' +
+      '<li>עשרות + עשרות + מעבר = ספרת העשרות</li>' +
+      '<li>מאות + מאות + מעבר = ספרת המאות</li>';
+
+    setTimeout(() => { const c = document.getElementById('as-carry-tens'); if(c) c.focus(); }, 40);
+  } else {
+    // borrow boxes above each top digit — free scratch space for subtraction regrouping
+    const borrowBox = (id, title) =>
+      `<div class="carry-wrap">` +
+      `<span class="borrow-label">המרה</span>` +
+      `<input class="borrow-input" id="${id}" type="text" maxlength="2" placeholder="?" title="${title}" />` +
+      `</div>`;
+    topU.innerHTML = borrowBox('as-borrow-units', 'ספרת היחידות אחרי המרה');
+    topT.innerHTML = borrowBox('as-borrow-tens',  'ספרת העשרות אחרי המרה');
+    topH.innerHTML = borrowBox('as-borrow-hundreds', 'ספרת המאות אחרי המרה');
+
+    document.getElementById('as-tip-title').textContent = '💡 חיסור עם המרות — שלבים';
+    document.getElementById('as-tip-list').innerHTML =
+      '<li>התחל מימין — אם הספרה למעלה קטנה מלמטה, שאל עשירייה</li>' +
+      '<li>ספרת העשרות קטנה ב-1, ספרת היחידות גדלה ב-10</li>' +
+      '<li>חסר כל עמודה בנפרד</li>' +
+      '<li>שים לב: אפשר שתהיינה שתי המרות!</li>';
+    document.getElementById('as-ans-units').focus();
+  }
+
+  ['as-ans-hundreds','as-ans-tens','as-ans-units'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = ''; el.className = 'dig-input'; el.disabled = false;
+  });
+  document.getElementById('as-feedback').textContent = '';
+  document.getElementById('as-feedback').className = 'feedback';
+  document.getElementById('as-next-btn').disabled = true;
+}
+
+function checkAS() {
+  const q = asQ;
+  const isAdd = q.op === '+';
+  const cH = Math.floor(q.ans / 100);
+  const cT = Math.floor(q.ans / 10) % 10;
+  const cU = q.ans % 10;
+
+  const hEl = document.getElementById('as-ans-hundreds');
+  const tEl = document.getElementById('as-ans-tens');
+  const uEl = document.getElementById('as-ans-units');
+  const hVal = parseInt(hEl.value, 10);
+  const tVal = parseInt(tEl.value, 10);
+  const uVal = parseInt(uEl.value, 10);
+
+  if (isNaN(hVal)) { hEl.focus(); return; }
+  if (isNaN(tVal)) { tEl.focus(); return; }
+  if (isNaN(uVal)) { uEl.focus(); return; }
+
+  const hOk = hVal === cH;
+  const tOk = tVal === cT;
+  const uOk = uVal === cU;
+  hEl.className = 'dig-input ' + (hOk ? 'correct' : 'wrong');
+  tEl.className = 'dig-input ' + (tOk ? 'correct' : 'wrong');
+  uEl.className = 'dig-input ' + (uOk ? 'correct' : 'wrong');
+  hEl.disabled = true; tEl.disabled = true; uEl.disabled = true;
+
+  let carryOk = true;
+  if (isAdd) {
+    // Check carry inputs (optional — don't fail if they left them empty but answer is right)
+    const carryTEl = document.getElementById('as-carry-tens');
+    const carryHEl = document.getElementById('as-carry-hundreds');
+    if (carryTEl) {
+      const aU = q.a % 10, bU = q.b % 10;
+      const correctCarryT = Math.floor((aU + bU) / 10);
+      const cvT = parseInt(carryTEl.value, 10);
+      if (!isNaN(cvT)) {
+        carryTEl.className = 'carry-input ' + (cvT === correctCarryT ? 'correct' : 'wrong');
+      }
+      carryTEl.disabled = true;
+    }
+    if (carryHEl) {
+      const aU = q.a % 10, bU = q.b % 10;
+      const carryFromUnits = Math.floor((aU + bU) / 10);
+      const aT = Math.floor(q.a/10) % 10, bT = Math.floor(q.b/10) % 10;
+      const correctCarryH = Math.floor((aT + bT + carryFromUnits) / 10);
+      const cvH = parseInt(carryHEl.value, 10);
+      if (!isNaN(cvH)) {
+        carryHEl.className = 'carry-input ' + (cvH === correctCarryH ? 'correct' : 'wrong');
+      }
+      carryHEl.disabled = true;
+    }
+  }
+
+  // Disable borrow boxes after checking (subtraction)
+  if (!isAdd) {
+    ['as-borrow-units','as-borrow-tens','as-borrow-hundreds'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = true;
+    });
+  }
+
+  const allOk = hOk && tOk && uOk;
+  setFeedback('as-feedback', allOk, q.ans);
+  addScore(allOk, allOk ? nextAS : null);
+  document.getElementById('as-next-btn').disabled = allOk;
+}
+
+function nextAS() {
+  asCount++;
+  asQ = genAS();
+  renderAS();
+}
+
+// =======================================
+//  TAB 2 — MULTIPLICATION (up to 12)
+// =======================================
+let multDeck = [], multQ = {}, multCount = 1;
+
+function buildMultDeck() {
+  const deck = [];
+  for (let a = 2; a <= 15; a++)
+    for (let b = 2; b <= 15; b++)
+      deck.push({ a, b });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function genMult() {
+  if (multDeck.length === 0) multDeck = buildMultDeck();
+  let q = multDeck.pop();
+  if (multQ.a !== undefined && q.a * q.b === multQ.a * multQ.b && multDeck.length > 0) {
+    const next = multDeck.pop();
+    multDeck.splice(Math.floor(Math.random() * multDeck.length), 0, q);
+    q = next;
+  }
+  return q;
+}
+
+function renderMult() {
+  document.getElementById('mult-q-counter').textContent = 'שאלה ' + multCount;
+  document.getElementById('mult-a').textContent = multQ.a;
+  document.getElementById('mult-b').textContent = multQ.b;
+  const inp = document.getElementById('mult-input');
+  inp.value = ''; inp.disabled = false;
+  inp.style.cssText = 'border-color:#b0e0b0;background:white;color:var(--ninja-green-dark);';
+  inp.focus();
+  document.getElementById('mult-feedback').textContent = '';
+  document.getElementById('mult-feedback').className = 'feedback';
+  document.getElementById('mult-next-btn').disabled = true;
+}
+
+function checkMult() {
+  const inp = document.getElementById('mult-input');
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+  const ans = multQ.a * multQ.b;
+  const ok = val === ans;
+  if (ok) {
+    inp.style.cssText = 'border-color:#1a7a1a;background:#e8ffe8;color:#1a7a1a;';
+  } else {
+    inp.style.cssText = 'border-color:#cc0000;background:#ffe8e8;color:#cc0000;animation:shake 0.4s ease;';
+    setTimeout(() => inp.style.animation = '', 500);
+  }
+  inp.disabled = true;
+  setFeedback('mult-feedback', ok, ans);
+  addScore(ok, ok ? nextMult : null);
+  document.getElementById('mult-next-btn').disabled = ok;
+}
+
+function nextMult() {
+  multCount++;
+  multQ = genMult();
+  renderMult();
+}
+
+// =======================================
+//  MIXED: MULT + DIV + DIVR (single card)
+// =======================================
+let mdType = 'mult', mdCount = 1;
+
+function genNextMultDiv() {
+  const r = Math.random();
+  mdType = r < 0.34 ? 'mult' : r < 0.67 ? 'div' : 'divr';
+  if (mdType === 'mult')      multQ  = genMult();
+  else if (mdType === 'div')  divQ   = genDiv();
+  else                        divrQ  = genDivRem();
+}
+
+function renderMultDiv() {
+  document.getElementById('md-q-counter').textContent = 'שאלה ' + mdCount;
+  const labels = { mult:'✖️ כפל (2–15)', div:'÷ חילוק ללא שארית', divr:'÷ חילוק עם שארית' };
+  document.getElementById('md-type-badge').textContent = labels[mdType];
+  const area = document.getElementById('md-problem-area');
+
+  if (mdType === 'mult') {
+    area.innerHTML =
+      `<div class="mult-problem">${multQ.a}<span class="op"> × </span>${multQ.b}<span class="op"> = </span>` +
+      `<input type="number" class="mult-input" id="md-inp" placeholder="?" min="0" max="999"` +
+      ` onkeydown="if(event.key==='Enter')checkMultDiv()" /></div>` +
+      `<div class="kbd-hint"><kbd>Enter</kbd> = בדוק · תשובה נכונה עוברת אוטומטית</div>`;
+  } else if (mdType === 'div') {
+    area.innerHTML =
+      `<div class="mult-problem">${divQ.dividend}<span class="op"> ÷ </span>${divQ.divisor}<span class="op"> = </span>` +
+      `<input type="number" class="mult-input" id="md-inp" placeholder="?" min="0" max="999"` +
+      ` onkeydown="if(event.key==='Enter')checkMultDiv()" /></div>` +
+      `<div class="kbd-hint"><kbd>Enter</kbd> = בדוק · תשובה נכונה עוברת אוטומטית</div>`;
+  } else {
+    area.innerHTML =
+      `<div class="mult-problem" style="font-size:2.5rem;">${divrQ.dividend}` +
+      `<span class="op"> ÷ </span>${divrQ.divisor}<span class="op"> = </span>` +
+      `<span style="font-size:1.6rem;color:var(--text-muted);">?</span></div>` +
+      `<div class="divr-ans-wrap">` +
+      `<div class="divr-ans-row"><span class="divr-label">שלם:</span>` +
+      `<input type="number" class="mult-input" id="md-quot" placeholder="?" min="0" max="99" style="width:90px;"` +
+      ` onkeydown="if(event.key==='Enter')document.getElementById('md-rem').focus()" /></div>` +
+      `<div class="divr-ans-row"><span class="divr-label">שארית:</span>` +
+      `<input type="number" class="mult-input" id="md-rem" placeholder="?" min="0" max="99" style="width:90px;"` +
+      ` onkeydown="if(event.key==='Enter')checkMultDiv()" /></div></div>` +
+      `<div class="kbd-hint">שלם ← <kbd>Enter</kbd> → שארית ← <kbd>Enter</kbd> → בדוק</div>`;
+    setTimeout(() => { const el = document.getElementById('md-quot'); if (el) el.focus(); }, 50);
+  }
+  document.getElementById('md-feedback').textContent = '';
+  document.getElementById('md-feedback').className = 'feedback';
+  document.getElementById('md-next-btn').disabled = true;
+  if (mdType !== 'divr') setTimeout(() => { const el = document.getElementById('md-inp'); if (el) el.focus(); }, 50);
+}
+
+function checkMultDiv() {
+  const fb = 'md-feedback', nb = 'md-next-btn';
+  if (mdType === 'mult' || mdType === 'div') {
+    const inp = document.getElementById('md-inp');
+    if (!inp || inp.disabled) return;
+    const val = parseInt(inp.value, 10);
+    if (isNaN(val)) { inp.focus(); return; }
+    const ans = mdType === 'mult' ? multQ.a * multQ.b : divQ.ans;
+    const ok  = val === ans;
+    inp.style.borderColor = ok ? '#1a7a1a' : '#cc0000';
+    inp.style.background  = ok ? '#e8ffe8' : '#ffe8e8';
+    inp.style.color       = ok ? '#1a7a1a' : '#cc0000';
+    if (!ok) inp.style.animation = 'shake 0.4s ease';
+    inp.disabled = true;
+    setFeedback(fb, ok, ans);
+    addScore(ok, ok ? nextMultDiv : null);
+    document.getElementById(nb).disabled = ok;
+  } else {
+    const qEl = document.getElementById('md-quot');
+    const rEl = document.getElementById('md-rem');
+    if (!qEl || qEl.disabled) return;
+    const userQ = parseInt(qEl.value, 10), userR = parseInt(rEl.value, 10);
+    if (isNaN(userQ)) { qEl.focus(); return; }
+    if (isNaN(userR)) { rEl.focus(); return; }
+    const ok = userQ === divrQ.quotient && userR === divrQ.rem;
+    [qEl, rEl].forEach(el => {
+      el.style.borderColor = ok ? '#1a7a1a' : '#cc0000';
+      el.style.background  = ok ? '#e8ffe8' : '#ffe8e8';
+      el.style.color       = ok ? '#1a7a1a' : '#cc0000';
+      if (!ok) el.style.animation = 'shake 0.4s ease';
+      el.disabled = true;
+    });
+    setFeedback(fb, ok, 'שלם ' + divrQ.quotient + ' שארית ' + divrQ.rem);
+    addScore(ok, ok ? nextMultDiv : null);
+    document.getElementById(nb).disabled = ok;
+  }
+}
+
+function nextMultDiv() {
+  mdCount++;
+  genNextMultDiv();
+  renderMultDiv();
+}
+
+// =======================================
+//  CLEAN DIVISION (from mult table 2–15)
+// =======================================
+let divDeck = [], divQ = {}, divCount = 1;
+
+function buildDivDeck() {
+  const deck = [];
+  for (let a = 2; a <= 15; a++)
+    for (let b = 2; b <= 15; b++)
+      deck.push({ dividend: a * b, divisor: a, ans: b });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function genDiv() {
+  if (divDeck.length === 0) divDeck = buildDivDeck();
+  let q = divDeck.pop();
+  if (divQ.dividend !== undefined && q.dividend === divQ.dividend && q.divisor === divQ.divisor && divDeck.length > 0) {
+    const next = divDeck.pop();
+    divDeck.splice(Math.floor(Math.random() * divDeck.length), 0, q);
+    q = next;
+  }
+  return q;
+}
+
+function renderDiv() {
+  document.getElementById('div-q-counter').textContent = 'שאלה ' + divCount;
+  document.getElementById('div-dividend').textContent = divQ.dividend;
+  document.getElementById('div-divisor').textContent  = divQ.divisor;
+  const inp = document.getElementById('div-input');
+  inp.value = ''; inp.disabled = false;
+  inp.style.cssText = 'border-color:#b0e0b0;background:white;color:var(--ninja-green-dark);width:110px;';
+  inp.focus();
+  document.getElementById('div-feedback').textContent = '';
+  document.getElementById('div-feedback').className = 'feedback';
+  document.getElementById('div-next-btn').disabled = true;
+}
+
+function checkDiv() {
+  const inp = document.getElementById('div-input');
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+  const ok = val === divQ.ans;
+  inp.style.cssText = ok
+    ? 'border-color:#1a7a1a;background:#e8ffe8;color:#1a7a1a;width:110px;'
+    : 'border-color:#cc0000;background:#ffe8e8;color:#cc0000;animation:shake 0.4s ease;width:110px;';
+  inp.disabled = true;
+  setFeedback('div-feedback', ok, divQ.ans);
+  addScore(ok, ok ? nextDiv : null);
+  document.getElementById('div-next-btn').disabled = ok;
+}
+
+function nextDiv() {
+  divCount++;
+  divQ = genDiv();
+  renderDiv();
+}
+
+// =======================================
+//  DIVISION WITH REMAINDER (2–15)
+// =======================================
+let divrDeck = [], divrQ = {}, divrCount = 1;
+
+function buildDivrDeck() {
+  const deck = [];
+  for (let divisor = 2; divisor <= 15; divisor++)
+    for (let quotient = 2; quotient <= 15; quotient++)
+      for (let rem = 1; rem < divisor; rem++)
+        deck.push({ dividend: quotient * divisor + rem, divisor, quotient, rem });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function genDivRem() {
+  if (divrDeck.length === 0) divrDeck = buildDivrDeck();
+  let q = divrDeck.pop();
+  if (divrQ.dividend !== undefined && q.dividend === divrQ.dividend && q.divisor === divrQ.divisor && divrDeck.length > 0) {
+    const next = divrDeck.pop();
+    divrDeck.splice(Math.floor(Math.random() * divrDeck.length), 0, q);
+    q = next;
+  }
+  return q;
+}
+
+function renderDivRem() {
+  document.getElementById('divr-q-counter').textContent = 'שאלה ' + divrCount;
+  document.getElementById('divr-dividend').textContent = divrQ.dividend;
+  document.getElementById('divr-divisor').textContent  = divrQ.divisor;
+  const base = 'width:90px;font-size:2rem;font-weight:900;text-align:center;border:3px solid #b0e0b0;border-radius:10px;padding:6px 10px;color:var(--ninja-green-dark);font-family:\'Courier New\',monospace;outline:none;background:white;';
+  document.getElementById('divr-quot').style.cssText = base;
+  document.getElementById('divr-rem').style.cssText  = base;
+  document.getElementById('divr-quot').value = '';
+  document.getElementById('divr-rem').value  = '';
+  document.getElementById('divr-quot').disabled = false;
+  document.getElementById('divr-rem').disabled  = false;
+  document.getElementById('divr-feedback').textContent = '';
+  document.getElementById('divr-feedback').className = 'feedback';
+  document.getElementById('divr-next-btn').disabled = true;
+  document.getElementById('divr-quot').focus();
+}
+
+function checkDivRem() {
+  const qEl = document.getElementById('divr-quot');
+  const rEl = document.getElementById('divr-rem');
+  if (!qEl || qEl.disabled) return;
+  const userQ = parseInt(qEl.value, 10);
+  const userR = parseInt(rEl.value, 10);
+  if (isNaN(userQ)) { qEl.focus(); return; }
+  if (isNaN(userR)) { rEl.focus(); return; }
+  const ok = userQ === divrQ.quotient && userR === divrQ.rem;
+  const okCSS  = 'border-color:#1a7a1a;background:#e8ffe8;color:#1a7a1a;';
+  const badCSS = 'border-color:#cc0000;background:#ffe8e8;color:#cc0000;animation:shake 0.4s ease;';
+  const base   = 'width:90px;font-size:2rem;font-weight:900;text-align:center;border:3px solid;border-radius:10px;padding:6px 10px;font-family:\'Courier New\',monospace;outline:none;';
+  qEl.style.cssText = (ok ? okCSS : badCSS) + base;
+  rEl.style.cssText = (ok ? okCSS : badCSS) + base;
+  qEl.disabled = true; rEl.disabled = true;
+  setFeedback('divr-feedback', ok, 'שלם ' + divrQ.quotient + ' שארית ' + divrQ.rem);
+  addScore(ok, ok ? nextDivRem : null);
+  document.getElementById('divr-next-btn').disabled = ok;
+}
+
+function nextDivRem() {
+  divrCount++;
+  divrQ = genDivRem();
+  renderDivRem();
+}
+
+// =======================================
+//  TAB 3 — WORD PROBLEMS (Ninjago themed)
+// =======================================
+const wpAll = [
+  // Division
+  { op:'div', icon:'🥷', text:'במקדש הנינג\'ה יש 36 שוריקנים.\nהם מחולקים שווה בשווה ל-6 נינג\'ות.\nכמה שוריקנים מקבל כל נינג\'ה?', ans:6, unit:'שוריקנים' },
+  { op:'div', icon:'⚔️', text:'לויד אסף 48 חרבות אימון.\nהוא חילק אותן שווה בשווה ל-8 תלמידים.\nכמה חרבות קיבל כל תלמיד?', ans:6, unit:'חרבות' },
+  { op:'div', icon:'🏯', text:'במקדש יש 72 ספרי לחימה.\nהם מסודרים שווה בשווה ב-9 מדפים.\nכמה ספרים בכל מדף?', ans:8, unit:'ספרים' },
+  { op:'div', icon:'⚡', text:'ג\'יי בנה 45 רובוטים מלגו.\nהוא סידר אותם שווה בשווה ב-5 ויטרינות.\nכמה רובוטים בכל ויטרינה?', ans:9, unit:'רובוטים' },
+  { op:'div', icon:'🔥', text:'קאי מתאמן 56 דקות ביום.\nהוא מחלק את הזמן ל-7 סבבי אימון.\nכמה דקות בכל סבב?', ans:8, unit:'דקות' },
+  { op:'div', icon:'🧊', text:'זיין הקפיא 63 כדורי קרח.\nהוא חילק אותם ל-9 שורות שוות.\nכמה כדורים בכל שורה?', ans:7, unit:'כדורים' },
+  { op:'div', icon:'🪨', text:'קול העביר 81 סלעים גדולים.\nהוא חילק אותם ל-9 ערימות שוות.\nכמה סלעים בכל ערימה?', ans:9, unit:'סלעים' },
+  { op:'div', icon:'🐉', text:'בטורניר הנינג\'ה השתתפו 54 לוחמים.\nהם חולקו ל-6 קבוצות שוות.\nכמה לוחמים בכל קבוצה?', ans:9, unit:'לוחמים' },
+
+  // Addition
+  { op:'add', icon:'🗡️', text:'בארסנל הנינג\'ה יש 247 חרבות.\nהגיעו עוד 186 חרבות חדשות.\nכמה חרבות יש בסך הכל?', ans:433, unit:'חרבות' },
+  { op:'add', icon:'🏯', text:'במקדש הראשון יש 358 תלמידים.\nבמקדש השני יש 274 תלמידים.\nכמה תלמידים יש בסך הכל?', ans:632, unit:'תלמידים' },
+  { op:'add', icon:'⭐', text:'אדם אסף 165 דמויות לגו נינג\'גו בשנה שעברה ועוד 278 השנה.\nכמה דמויות יש לו בסך הכל?', ans:443, unit:'דמויות' },
+  { op:'add', icon:'🐉', text:'בקרב הראשון הושמדו 189 רובוטים.\nבקרב השני הושמדו 254 רובוטים.\nכמה רובוטים הושמדו בסך הכל?', ans:443, unit:'רובוטים' },
+  { op:'add', icon:'⚡', text:'ג\'יי השתמש ב-327 ברקים.\nבמשימה הבאה השתמש בעוד 195.\nכמה ברקים בסך הכל?', ans:522, unit:'ברקים' },
+
+  // Subtraction (range 21–99)
+  { op:'sub', icon:'🥷', text:'לנינג\'ה היו 85 כוכבי שוריקן.\nהוא השתמש ב-47 בקרב.\nכמה כוכבים נשארו?', ans:38, unit:'כוכבים' },
+  { op:'sub', icon:'🔥', text:'לקאי היו 73 נקודות אימון.\nהוא השתמש ב-36 נקודות.\nכמה נקודות נשארו?', ans:37, unit:'נקודות' },
+  { op:'sub', icon:'🧊', text:'זיין אסף 92 גבישי קרח.\n58 מהם נשברו בקרב.\nכמה גבישים נשארו?', ans:34, unit:'גבישים' },
+  { op:'sub', icon:'🐉', text:'לדרקון היו 64 קשקשים.\n29 קשקשים נפלו בקרב.\nכמה קשקשים נשארו?', ans:35, unit:'קשקשים' },
+  { op:'sub', icon:'🏯', text:'במקדש היו 81 לפידים.\n45 לפידים כבו בסערה.\nכמה לפידים נשארו דלוקים?', ans:36, unit:'לפידים' },
+
+  // Multiplication (two-digit × one-digit, factor 3–9)
+  { op:'mul', icon:'⚔️', text:'לכל נינג\'ה יש 14 שוריקנים.\nבקבוצה יש 3 נינג\'ות.\nכמה שוריקנים יש בסך הכל?', ans:42, unit:'שוריקנים' },
+  { op:'mul', icon:'🔥', text:'קאי מתאמן 15 שעות בשבוע.\nכמה שעות הוא מתאמן ב-6 שבועות?', ans:90, unit:'שעות' },
+  { op:'mul', icon:'🧊', text:'כל לוחם קרח מחזיק 13 חניתות.\nבצבא יש 4 לוחמים.\nכמה חניתות בסך הכל?', ans:52, unit:'חניתות' },
+  { op:'mul', icon:'🐉', text:'הדרקון מטיל 17 כדורי אש בכל שניה.\nכמה כדורי אש הוא מטיל ב-5 שניות?', ans:85, unit:'כדורי אש' },
+  { op:'mul', icon:'🏯', text:'בכל מדף יש 12 ספרי נינג\'ה.\nבמקדש יש 7 מדפים.\nכמה ספרים בסך הכל?', ans:84, unit:'ספרים' },
+  { op:'mul', icon:'⭐', text:'כל תלמיד אוסף 16 כוכבי זהב.\nבכיתה יש 5 תלמידים.\nכמה כוכבים בסך הכל?', ans:80, unit:'כוכבים' },
+];
+
+let wpIdx = 0, wpOrder = [];
+
+function shuffleWP() {
+  wpOrder = wpAll.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  wpIdx = 0;
+}
+
+function renderWP() {
+  const q = wpAll[wpOrder[wpIdx % wpOrder.length]];
+  document.getElementById('wp-q-counter').textContent = 'שאלה ' + (wpIdx + 1);
+  document.getElementById('wp-icon').textContent = q.icon;
+  document.getElementById('wp-text').innerText   = q.text;
+  document.getElementById('wp-unit').textContent = q.unit;
+
+  const badge = document.getElementById('wp-op-badge');
+  const labels = { add:'חיבור ➕', sub:'חיסור ➖', div:'חילוק ÷', mul:'כפל ×' };
+  badge.textContent = labels[q.op] || 'חילוק ÷';
+  badge.className = 'wp-op-badge ' + (q.op || 'div');
+
+  const inp = document.getElementById('wp-input');
+  inp.value = ''; inp.className = 'wp-input'; inp.disabled = false; inp.focus();
+  document.getElementById('wp-feedback').textContent = '';
+  document.getElementById('wp-feedback').className = 'feedback';
+  document.getElementById('wp-next-btn').disabled = true;
+}
+
+function checkWP() {
+  const inp = document.getElementById('wp-input');
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+  const q = wpAll[wpOrder[wpIdx % wpOrder.length]];
+  const ok = val === q.ans;
+  inp.className = 'wp-input ' + (ok ? 'correct' : 'wrong');
+  inp.disabled = true;
+  setFeedback('wp-feedback', ok, q.ans + ' ' + q.unit);
+  addScore(ok, ok ? nextWP : null);
+  document.getElementById('wp-next-btn').disabled = ok;
+}
+
+function nextWP() {
+  wpIdx++;
+  if (wpIdx >= wpOrder.length) shuffleWP();
+  renderWP();
+}
+
+// =======================================
+//  FLOATING NINJA STARS
+// =======================================
+(function() {
+  const c = document.getElementById('floatBalls');
+  const icons = ['🥷','⭐','🗡️','🌀'];
+  for (let i=0; i<10; i++) {
+    const b = document.createElement('div');
+    b.className = 'float-ball'; b.textContent = icons[i % icons.length];
+    b.style.left = (Math.random()*95) + 'vw';
+    b.style.animationDuration = (14+Math.random()*20) + 's';
+    b.style.animationDelay = -(Math.random()*22) + 's';
+    c.appendChild(b);
+  }
+})();
+
+function stopTimer() {}
+
+// =======================================
+//  NINJA PATH (streak → spinjitzu)
+// =======================================
+let streak = 0;
+const STREAK_TARGET = 5;
+
+function updatePitch(correct) {
+  if (correct) {
+    streak++;
+    if (streak >= STREAK_TARGET) { fireGoal(); streak = 0; }
+  } else {
+    streak = Math.max(0, streak - 1);
+  }
+  renderPitch();
+}
+
+function renderPitch() {
+  document.getElementById('streakInfo').textContent = 'רצף: ' + streak + ' / ' + STREAK_TARGET;
+  const pct = streak / STREAK_TARGET;
+  const leftPct = (1 - pct) * 86;
+  document.getElementById('pitchBall').style.left = 'calc(' + leftPct + '% + 4px)';
+}
+
+function fireGoal() {
+  const field = document.getElementById('pitchField');
+  const flash = document.createElement('div'); flash.className = 'pitch-goal-flash'; field.appendChild(flash);
+  const shout = document.createElement('div'); shout.className = 'goal-shout';
+  shout.textContent = '🌀 ספינג\'יצו! כל הכבוד אדם! 🥷';
+  field.appendChild(shout);
+  setTimeout(() => { flash.remove(); shout.remove(); }, 2200);
+  masterReact('goal', '🌀 ספינג\'יצו!! אדם — מדהים!!');
+  launchConfetti();
+}
+
+// =======================================
+//  PERSONAL BEST
+// =======================================
+function loadBest() {
+  const b = parseInt(localStorage.getItem('adam_best') || '0', 10);
+  document.getElementById('scoreBest').textContent = b > 0 ? b : '—';
+}
+
+function updateBest() {
+  const prev = parseInt(localStorage.getItem('adam_best') || '0', 10);
+  if (scoreCorrect > prev) {
+    localStorage.setItem('adam_best', scoreCorrect);
+    document.getElementById('scoreBest').textContent = scoreCorrect;
+    if (prev > 0) {
+      masterReact('celebrate', '🏆 שיא חדש אדם! ' + scoreCorrect + ' נכונות!!');
+    }
+  }
+}
+
+// =======================================
+//  DAILY CHALLENGE
+// =======================================
+let dailyQs = [], dailyIdx = 0, dailyCorrect = 0;
+
+function todayKey() {
+  const d = new Date();
+  return 'adam_daily_' + d.getFullYear() + '_' + (d.getMonth()+1) + '_' + d.getDate();
+}
+
+function lcg(s) { return ((s * 1103515245 + 12345) >>> 0) % 2147483648; }
+
+function genDailySet() {
+  const d = new Date();
+  let seed = d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+  function next() { seed = lcg(seed); return seed; }
+  function rb(lo, hi) { return lo + (next() % (hi - lo + 1)); }
+  const qs = [];
+  for (let i = 0; i < 10; i++) {
+    const opIdx = next() % 3;
+    let a, b, ans, op, tries = 0;
+    if (opIdx === 0) {
+      op = '+';
+      do { a = rb(100,699); b = rb(100,699); tries++; }
+      while ((a+b > 999 || countCarries(a,b) === 0) && tries < 40);
+      if (a+b > 999) { a = 347; b = 286; }
+      ans = a + b;
+    } else if (opIdx === 1) {
+      op = '-';
+      do { a = rb(200,999); b = rb(100, Math.max(101, a-100)); tries++; }
+      while ((a-b < 100 || countBorrows(a,b) === 0) && tries < 40);
+      if (a-b < 100) { a = 534; b = 287; }
+      ans = a - b;
+    } else {
+      op = '×'; a = rb(2,12); b = rb(2,12); ans = a * b;
+    }
+    qs.push({ op, a, b, ans, _result: null });
+  }
+  return qs;
+}
+
+function renderDailyProgress() {
+  const area = document.getElementById('daily-progress');
+  area.innerHTML = '';
+  dailyQs.forEach((q, i) => {
+    const dot = document.createElement('div');
+    const st = i < dailyIdx ? (q._result ? ' ok' : ' fail') : i === dailyIdx ? ' cur' : '';
+    dot.className = 'daily-dot' + st;
+    dot.textContent = i < dailyIdx ? (q._result ? '✓' : '✗') : (i + 1);
+    area.appendChild(dot);
+  });
+}
+
+function renderDailyQ() {
+  const saved   = localStorage.getItem(todayKey());
+  const doneMsg = document.getElementById('daily-done-msg');
+  const probArea= document.getElementById('daily-problem-area');
+
+  if (saved || dailyIdx >= dailyQs.length) {
+    const data = saved ? JSON.parse(saved) : { score: dailyCorrect, results: dailyQs.map(q=>q._result) };
+    if (!saved) { localStorage.setItem(todayKey(), JSON.stringify(data)); unlockNinja(); }
+    doneMsg.style.display = 'block'; probArea.style.display = 'none';
+    document.getElementById('daily-score-line').textContent = data.score + ' / 10 ✔';
+    document.getElementById('daily-q-counter').textContent = '';
+    document.getElementById('daily-type-label').textContent = '';
+    document.getElementById('daily-badge-pill').textContent = '✅ הושלם';
+    document.getElementById('daily-next-btn').disabled = true;
+    document.getElementById('daily-feedback').textContent = '';
+    if (dailyIdx >= dailyQs.length) {
+      dailyQs.forEach((q,i) => { q._result = data.results ? data.results[i] : null; });
+      renderDailyProgress();
+      masterReact('celebrate', 'כל הכבוד אדם! השלמת את האתגר! 🌟');
+      launchConfetti();
+    }
+    return;
+  }
+
+  doneMsg.style.display = 'none'; probArea.style.display = 'block';
+  const q = dailyQs[dailyIdx];
+  document.getElementById('daily-q-counter').textContent = 'שאלה ' + (dailyIdx+1) + ' מתוך 10';
+  document.getElementById('daily-type-label').textContent =
+    q.op==='+' ? '➕ חיבור' : q.op==='-' ? '➖ חיסור' : '✖️ כפל';
+
+  if (q.op === '-') {
+    const aH = Math.floor(q.a/100), aT = Math.floor(q.a/10)%10, aU = q.a%10;
+    const bH = Math.floor(q.b/100), bT = Math.floor(q.b/10)%10, bU = q.b%10;
+    const cd = (d) => `<span class="crossable-digit" onclick="this.classList.toggle('digit-crossed')">${d}</span>`;
+    const bb = (id) =>
+      `<div class="carry-wrap"><span class="borrow-label">המרה</span>` +
+      `<input class="borrow-input" id="${id}" type="text" maxlength="2" placeholder="?" /></div>`;
+    probArea.innerHTML =
+      `<div class="ivm-wrap" style="margin:0 auto 10px;">` +
+      `<div class="ivm-row ivm-carry-row"><div></div>` +
+      `<div style="display:flex;justify-content:center;">${bb('d-borrow-h')}</div>` +
+      `<div style="display:flex;justify-content:center;">${bb('d-borrow-t')}</div>` +
+      `<div style="display:flex;justify-content:center;">${bb('d-borrow-u')}</div></div>` +
+      `<div class="ivm-row"><div></div>` +
+      `<div class="ivm-num">${cd(aH)}</div><div class="ivm-num">${cd(aT)}</div><div class="ivm-num">${cd(aU)}</div></div>` +
+      `<div class="ivm-row"><div class="ivm-op" style="color:#c0392b;">−</div>` +
+      `<div class="ivm-num">${bH}</div><div class="ivm-num">${bT}</div><div class="ivm-num">${bU}</div></div>` +
+      `<div class="ivm-row"><div class="ivm-line"></div></div>` +
+      `<div style="display:flex;justify-content:center;padding:10px 0 4px;">` +
+      `<input type="number" class="mult-input" id="daily-input" placeholder="תשובה?" min="0" max="999"` +
+      ` onkeydown="if(event.key==='Enter') checkDaily(false)" style="width:160px;" /></div>` +
+      `</div>`;
+  } else {
+    probArea.innerHTML =
+      '<div class="mult-problem" style="direction:ltr;font-size:2.8rem;">' +
+      q.a + ' <span class="op"> ' + q.op + ' </span> ' + q.b +
+      ' <span class="op"> = </span>' +
+      '<input type="number" class="mult-input" id="daily-input" placeholder="?" min="0" max="999"' +
+      ' onkeydown="if(event.key===\'Enter\') checkDaily(false)" /></div>';
+  }
+
+  setTimeout(() => { const el = document.getElementById('daily-input'); if(el) el.focus(); }, 50);
+  renderDailyProgress();
+  document.getElementById('daily-feedback').textContent = '';
+  document.getElementById('daily-feedback').className = 'feedback';
+  document.getElementById('daily-next-btn').disabled = true;
+}
+
+function checkDaily(expired) {
+  stopTimer();
+  const inp = document.getElementById('daily-input');
+  if (!inp || inp.disabled) return;
+  const val = parseInt(inp.value, 10);
+  const q   = dailyQs[dailyIdx];
+  const ok  = !expired && !isNaN(val) && val === q.ans;
+  q._result = ok;
+  if (ok) dailyCorrect++;
+  inp.style.cssText = ok
+    ? 'border-color:#1a7a1a;background:#e8ffe8;color:#1a7a1a;'
+    : 'border-color:#cc0000;background:#ffe8e8;color:#cc0000;animation:shake 0.4s ease;';
+  inp.disabled = true;
+  ['d-borrow-h','d-borrow-t','d-borrow-u'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.disabled = true;
+  });
+  setFeedback('daily-feedback', ok, q.ans);
+  updatePitch(ok);
+  renderDailyProgress();
+  if (ok) {
+    setTimeout(nextDaily, 1400);
+  } else {
+    document.getElementById('daily-next-btn').disabled = false;
+  }
+}
+
+function nextDaily() { dailyIdx++; renderDailyQ(); }
+
+function initDaily() {
+  dailyQs = genDailySet(); dailyIdx = 0; dailyCorrect = 0;
+  if (localStorage.getItem(todayKey())) {
+    document.getElementById('daily-badge-pill').textContent = '✅ הושלם';
+  }
+}
+
+// =======================================
+//  MASTER WU REACTIONS
+// =======================================
+let masterTimer = null;
+const masterIdleMsgs = [
+  'קדימה אדם! 💪', 'אתה יכול! 🥷', 'התרגול עושה את המאסטר!',
+  'חשוב טוב אדם!', 'אני מאמין בך! 🌟', 'נינג\'ה לעולם לא מוותר!',
+];
+
+function masterReact(state, msg) {
+  const fig    = document.getElementById('masterFigure');
+  const bubble = document.getElementById('masterBubble');
+  if (!fig) return;
+  fig.className = 'master-figure ' + state;
+  bubble.textContent = msg;
+  bubble.classList.add('show');
+  if (masterTimer) clearTimeout(masterTimer);
+  const showDur = state === 'goal' ? 2500 : 3000;
+  masterTimer = setTimeout(() => {
+    fig.className = 'master-figure';
+    bubble.classList.remove('show');
+    masterTimer = setTimeout(() => {
+      bubble.textContent = masterIdleMsgs[Math.floor(Math.random() * masterIdleMsgs.length)];
+      bubble.classList.add('show');
+      masterTimer = setTimeout(() => bubble.classList.remove('show'), 3500);
+    }, 5000);
+  }, showDur);
+}
+
+function masterIdleLoop() {
+  setInterval(() => {
+    const bubble = document.getElementById('masterBubble');
+    if (bubble && !bubble.classList.contains('show')) {
+      bubble.textContent = masterIdleMsgs[Math.floor(Math.random() * masterIdleMsgs.length)];
+      bubble.classList.add('show');
+      setTimeout(() => bubble.classList.remove('show'), 3000);
+    }
+  }, 18000);
+}
+
+// =======================================
+//  NINJA TEAM (Weekly Trophy)
+// =======================================
+const NINJA_CHARS = [
+  { name: 'לויד',  file: 'lloyd.png' },
+  { name: 'קאי',   file: 'Kai.png'   },
+  { name: "ג'יי",  file: 'Jay.png'   },
+  { name: 'זיין',  file: 'Zane.png'  },
+  { name: 'קול',   file: 'cole.png'  },
+];
+
+function teamWeekKey() {
+  const d = new Date();
+  const sun = new Date(d);
+  sun.setDate(d.getDate() - d.getDay());
+  return 'adam_team_' + sun.getFullYear() + '_' + (sun.getMonth()+1) + '_' + sun.getDate();
+}
+
+function getTeamCount() {
+  return parseInt(localStorage.getItem(teamWeekKey()) || '0', 10);
+}
+
+function unlockNinja() {
+  const cur = getTeamCount();
+  if (cur < NINJA_CHARS.length) {
+    localStorage.setItem(teamWeekKey(), cur + 1);
+    renderNinjaShelf(true);
+    setTimeout(() => masterReact('celebrate',
+      '🏆 פרס! הצטרף לצוות: ' + NINJA_CHARS[cur].name + '!'), 800);
+  }
+}
+
+
+function renderNinjaShelf(animateLast) {
+  const shelf = document.getElementById('ninja-shelf');
+  if (!shelf) return;
+  const count = getTeamCount();
+  if (count === 0) { shelf.style.display = 'none'; return; }
+  shelf.style.display = 'flex';
+  const chars = NINJA_CHARS.slice(0, count).map((c, i) =>
+    `<div class="ninja-shelf-char${animateLast && i === count-1 ? ' new-unlock' : ''}">` +
+    `<img src="${c.file}" alt="${c.name}">` +
+    `<span>${c.name}</span></div>`
+  ).join('');
+  shelf.innerHTML =
+    '<div class="ninja-shelf-label">🏆 הצוות שלי השבוע</div>' +
+    `<div class="ninja-shelf-chars-row">${chars}</div>`;
+}
+
+// =======================================
+//  INIT
+// =======================================
+asQ   = genAS();   asCount   = 1; renderAS();
+genNextMultDiv(); mdCount = 1; renderMultDiv();
+shuffleWP(); renderWP();
+initDaily();
+loadBest();
+renderNinjaShelf(false);
+updateChestBadge();
+renderPitch();
+masterIdleLoop();
+setTimeout(() => masterReact('', 'שלום אדם! בוא נתחיל לתרגל! 🥷'), 1200);
+
+// =======================================
+//  FRACTIONS TAB
+// =======================================
+
+function fracCircleSVG(num, den, size = 110) {
+  const cx = size / 2, cy = size / 2, r = size / 2 - 5;
+  let paths = '';
+  for (let i = 0; i < den; i++) {
+    const a0 = (i / den) * 2 * Math.PI - Math.PI / 2;
+    const a1 = ((i + 1) / den) * 2 * Math.PI - Math.PI / 2;
+    const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    const lg = (a1 - a0 > Math.PI) ? 1 : 0;
+    const fill = i < num ? '#009f28' : '#f0fff0';
+    paths += `<path d="M${cx},${cy}L${x0},${y0}A${r},${r},0,${lg},1,${x1},${y1}Z"
+      fill="${fill}" stroke="#d0d0d0" stroke-width="1.5"/>`;
+  }
+  paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#aaa" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${paths}</svg>`;
+}
+
+function fracBarSVG(num, den, w = 160, h = 44) {
+  const segW = w / den;
+  let rects = '';
+  for (let i = 0; i < den; i++) {
+    const fill = i < num ? '#009f28' : '#f0fff0';
+    rects += `<rect x="${i * segW + 1}" y="1" width="${segW - 2}" height="${h - 2}"
+      fill="${fill}" rx="4" stroke="#ccc" stroke-width="1"/>`;
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${rects}</svg>`;
+}
+
+const fracNames = {
+  '1/2': 'חצי', '1/3': 'שליש', '2/3': 'שני שלישים',
+  '1/4': 'רבע', '2/4': 'חצי (שתי רביעיות)', '3/4': 'שלוש רביעיות',
+  '1/5': 'חמישית', '2/5': 'שתי חמישיות', '3/5': 'שלוש חמישיות', '4/5': 'ארבע חמישיות',
+  '1/6': 'שישית', '2/6': 'שליש (שתי שישיות)', '3/6': 'חצי (שלוש שישיות)', '5/6': 'חמש שישיות',
+  '1/8': 'שמינית', '3/8': 'שלוש שמיניות', '5/8': 'חמש שמיניות', '7/8': 'שבע שמיניות',
+  '1/10': 'עשירית', '3/10': 'שלוש עשיריות', '7/10': 'שבע עשיריות',
+};
+function fracName(n, d) { return fracNames[`${n}/${d}`] || `${n} מתוך ${d}`; }
+
+// Builder
+let fbNum = 1, fbDen = 2;
+const fbMaxDen = 10;
+
+function fracStep(part, delta) {
+  if (part === 'den') {
+    fbDen = Math.max(2, Math.min(fbMaxDen, fbDen + delta));
+    if (fbNum > fbDen) fbNum = fbDen;
+  } else {
+    fbNum = Math.max(1, Math.min(fbDen, fbNum + delta));
+  }
+  fbRender();
+}
+
+function fbRender() {
+  document.getElementById('fb-num').textContent = fbNum;
+  document.getElementById('fb-den').textContent = fbDen;
+  document.getElementById('fb-name').textContent = fracName(fbNum, fbDen);
+  const canvas = document.getElementById('fb-canvas');
+  canvas.innerHTML = fracCircleSVG(fbNum, fbDen, 120) + fracBarSVG(fbNum, fbDen, 170, 50);
+  document.querySelectorAll('.frac-step-btn').forEach(b => b.disabled = false);
+}
+
+// Practice (visual MC)
+const fracPracticePool = [
+  {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:3,d:4},
+  {n:1,d:5},{n:2,d:5},{n:3,d:5},{n:4,d:5},
+  {n:1,d:6},{n:5,d:6},{n:1,d:8},{n:3,d:8},{n:5,d:8},{n:7,d:8}
+];
+let fracPracticeIdx = 0, fracPracticeOrder = [];
+let fracRight = 0, fracWrong = 0, fracAnswered = false;
+
+function fracShuffle() {
+  fracPracticeOrder = fracPracticePool.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  fracPracticeIdx = 0;
+}
+
+function fracRenderPractice() {
+  const q = fracPracticePool[fracPracticeOrder[fracPracticeIdx % fracPracticeOrder.length]];
+  fracAnswered = false;
+
+  document.getElementById('frac-practice-svg').innerHTML =
+    fracCircleSVG(q.n, q.d, 110) + fracBarSVG(q.n, q.d, 150, 46);
+
+  const choices = [{n:q.n,d:q.d}];
+  const pool = fracPracticePool.filter(p=>!(p.n===q.n&&p.d===q.d));
+  const wrong = pool.sort(()=>Math.random()-0.5).slice(0,2);
+  choices.push(...wrong);
+  choices.sort(()=>Math.random()-0.5);
+
+  const grid = document.getElementById('frac-mc-grid');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'frac-mc-btn';
+    btn.innerHTML = `<span style="display:block;font-size:1.4rem;line-height:1;">${c.n}</span>
+      <span style="display:block;border-top:3px solid currentColor;width:32px;margin:2px auto;"></span>
+      <span style="display:block;font-size:1.4rem;line-height:1;">${c.d}</span>`;
+    btn.onclick = () => fracCheck(c.n, c.d, q.n, q.d, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('frac-feedback').textContent = '';
+  document.getElementById('frac-feedback').className = 'feedback';
+}
+
+function fracCheck(cn, cd, qn, qd, btn) {
+  if (fracAnswered) return;
+  fracAnswered = true;
+  const ok = cn === qn && cd === qd;
+
+  document.querySelectorAll('.frac-mc-btn').forEach(b => b.disabled = true);
+
+  if (ok) {
+    btn.classList.add('correct');
+    fracRight++;
+    document.getElementById('frac-score-right').textContent = fracRight;
+    document.getElementById('frac-feedback').className = 'feedback correct';
+    document.getElementById('frac-feedback').textContent =
+      ['🥷 נכון! כל הכבוד אדם!','🏆 מצוין! אתה מבין שברים!','⭐ פנטסטי אדם!'][Math.floor(Math.random()*3)];
+    launchConfetti();
+    masterReact('celebrate', '🥷 נכון! כל הכבוד אדם!');
+    setTimeout(() => {
+      fracPracticeIdx++;
+      if (fracPracticeIdx >= fracPracticeOrder.length) fracShuffle();
+      fracRenderPractice();
+    }, 1400);
+  } else {
+    btn.classList.add('wrong');
+    fracWrong++;
+    document.getElementById('frac-score-wrong').textContent = fracWrong;
+    document.getElementById('frac-feedback').className = 'feedback wrong';
+    document.getElementById('frac-feedback').textContent =
+      `לא נכון. התשובה הנכונה: ${qn}/${qd} = ${fracName(qn,qd)}`;
+    masterReact('sad', 'לא נורא אדם, ננסה שוב!');
+    setTimeout(() => {
+      document.querySelectorAll('.frac-mc-btn').forEach(b => b.disabled = false);
+      fracAnswered = false;
+    }, 1800);
+  }
+}
+
+// Gallery
+function fracBuildGallery() {
+  const items = [
+    {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:2,d:4},{n:3,d:4},
+    {n:1,d:5},{n:2,d:5},{n:3,d:5},{n:1,d:8},{n:3,d:8},{n:1,d:10}
+  ];
+  const gallery = document.getElementById('frac-gallery');
+  gallery.innerHTML = '';
+  items.forEach(({n,d}) => {
+    const div = document.createElement('div');
+    div.className = 'frac-gal-item';
+    div.innerHTML =
+      fracCircleSVG(n, d, 90) +
+      `<span class="frac-written">${n}/${d}</span>` +
+      `<div class="frac-heb">${fracName(n,d)}</div>`;
+    div.onclick = () => {
+      fbNum = n; fbDen = d; fbRender();
+      switchTab('fractions', document.querySelector('.tab-btn:nth-child(4)'));
+      document.getElementById('fb-canvas').scrollIntoView({behavior:'smooth', block:'center'});
+    };
+    gallery.appendChild(div);
+  });
+}
+
+// Intro circle
+document.getElementById('frac-intro-svg').innerHTML = fracCircleSVG(2, 4, 120);
+
+// =======================================
+//  FRACTION EXERCISES — Addition/Subtraction
+// =======================================
+let fracExQ = null;
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function genFracEx() {
+  const isAdd = Math.random() < 0.6;
+  let d1, d2, n1, n2, commonD, ansN;
+
+  if (Math.random() < 0.5) {
+    // Same denominator
+    d1 = [2,3,4,5,6,8,10][Math.floor(Math.random()*7)];
+    d2 = d1;
+    if (isAdd) {
+      n1 = rand(1, d1 - 1);
+      n2 = rand(1, d1 - n1);
+    } else {
+      n1 = rand(2, d1);
+      n2 = rand(1, n1 - 1);
+    }
+    commonD = d1;
+    ansN = isAdd ? n1 + n2 : n1 - n2;
+  } else {
+    // Different denominators — one is a multiple of the other
+    const bases = [2,3,4,5];
+    const base = bases[Math.floor(Math.random()*bases.length)];
+    const mult = [2,3][Math.floor(Math.random()*2)];
+    d1 = base;
+    d2 = base * mult;
+    commonD = d2;
+    n1 = rand(1, d1 - 1);
+    const n1c = n1 * mult; // converted to common denominator
+    if (isAdd) {
+      n2 = rand(1, commonD - n1c);
+      ansN = n1c + n2;
+    } else {
+      if (n1c <= 1) return genFracEx();
+      n2 = rand(1, n1c - 1);
+      ansN = n1c - n2;
+    }
+  }
+
+  const g = gcd(Math.abs(ansN), commonD);
+  return {
+    n1, d1, n2, d2, op: isAdd ? '+' : '-',
+    ansN: ansN / g, ansD: commonD / g,
+    rawAnsN: ansN, rawAnsD: commonD
+  };
+}
+
+function renderFracEx() {
+  fracExQ = genFracEx();
+  const q = fracExQ;
+  const area = document.getElementById('frac-ex-area');
+  area.innerHTML = `
+    <div class="frac-ex-problem">
+      <div class="frac-ex-frac"><span class="fn">${q.n1}</span><div class="fl"></div><span class="fd">${q.d1}</span></div>
+      <span style="font-size:2rem;">${q.op}</span>
+      <div class="frac-ex-frac"><span class="fn">${q.n2}</span><div class="fl"></div><span class="fd">${q.d2}</span></div>
+      <span style="font-size:2rem;">=</span>
+      <div class="frac-ex-input">
+        <input id="frac-ex-num-inp" type="text" maxlength="2" placeholder="?"
+          onkeydown="if(event.key==='Enter')checkFracEx()" />
+        <div class="fl"></div>
+        <input id="frac-ex-den-inp" type="text" maxlength="2" placeholder="?"
+          onkeydown="if(event.key==='Enter')checkFracEx()" />
+      </div>
+    </div>
+    ${q.d1 !== q.d2 ? `<div style="font-size:0.85rem;color:var(--text-muted);margin-top:8px;">💡 רמז: מצא מכנה משותף!</div>` : ''}
+  `;
+  document.getElementById('frac-ex-feedback').textContent = '';
+  document.getElementById('frac-ex-feedback').className = 'feedback';
+  document.getElementById('frac-ex-next').disabled = true;
+  setTimeout(() => { const el = document.getElementById('frac-ex-num-inp'); if(el) el.focus(); }, 50);
+}
+
+function checkFracEx() {
+  const numInp = document.getElementById('frac-ex-num-inp');
+  const denInp = document.getElementById('frac-ex-den-inp');
+  const n = parseInt(numInp.value, 10);
+  const d = parseInt(denInp.value, 10);
+  if (isNaN(n)) { numInp.focus(); return; }
+  if (isNaN(d)) { denInp.focus(); return; }
+
+  const q = fracExQ;
+  // Accept both simplified and unsimplified correct answers
+  const g = gcd(Math.abs(n), Math.abs(d));
+  const simpN = n / g, simpD = d / g;
+  const ok = (simpN === q.ansN && simpD === q.ansD);
+
+  numInp.className = ok ? 'correct' : 'wrong';
+  denInp.className = ok ? 'correct' : 'wrong';
+  numInp.disabled = true; denInp.disabled = true;
+
+  setFeedback('frac-ex-feedback', ok, q.ansN + '/' + q.ansD);
+  addScore(ok, ok ? nextFracEx : null);
+  document.getElementById('frac-ex-next').disabled = ok;
+}
+
+function nextFracEx() { renderFracEx(); }
+
+// =======================================
+//  FRACTION COMPARISON
+// =======================================
+let fracCmpQ = null;
+
+function genFracCmp() {
+  const denoms = [2,3,4,5,6,8,10];
+  const d1 = denoms[Math.floor(Math.random()*denoms.length)];
+  const d2 = denoms[Math.floor(Math.random()*denoms.length)];
+  let n1 = rand(1, d1-1);
+  let n2 = rand(1, d2-1);
+  // Ensure they're not equal
+  while (n1/d1 === n2/d2) { n2 = rand(1, d2-1); }
+  const answer = n1/d1 > n2/d2 ? '>' : '<';
+  return { n1, d1, n2, d2, answer };
+}
+
+function renderFracCmp() {
+  fracCmpQ = genFracCmp();
+  const q = fracCmpQ;
+  const area = document.getElementById('frac-cmp-area');
+  area.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:center;gap:20px;margin:20px 0;">
+      <div style="text-align:center;">
+        ${fracCircleSVG(q.n1, q.d1, 90)}
+        <div style="font-size:1.6rem;font-weight:900;font-family:'Courier New',monospace;color:var(--ninja-green-dark);margin-top:6px;">${q.n1}/${q.d1}</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="frac-mc-btn frac-cmp-btn" onclick="checkFracCmp('>')" style="font-size:2rem;min-width:60px;padding:8px 16px;">&gt;</button>
+        <button class="frac-mc-btn frac-cmp-btn" onclick="checkFracCmp('<')" style="font-size:2rem;min-width:60px;padding:8px 16px;">&lt;</button>
+      </div>
+      <div style="text-align:center;">
+        ${fracCircleSVG(q.n2, q.d2, 90)}
+        <div style="font-size:1.6rem;font-weight:900;font-family:'Courier New',monospace;color:var(--ninja-green-dark);margin-top:6px;">${q.n2}/${q.d2}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('frac-cmp-feedback').textContent = '';
+  document.getElementById('frac-cmp-feedback').className = 'feedback';
+  document.getElementById('frac-cmp-next').disabled = true;
+}
+
+function checkFracCmp(choice) {
+  const btns = document.querySelectorAll('.frac-cmp-btn');
+  btns.forEach(b => b.disabled = true);
+  const ok = choice === fracCmpQ.answer;
+  btns.forEach(b => {
+    if (b.textContent.trim() === fracCmpQ.answer.replace('<','<').replace('>','>') ||
+        (fracCmpQ.answer === '>' && b.textContent.trim() === '>') ||
+        (fracCmpQ.answer === '<' && b.textContent.trim() === '<')) {
+      b.classList.add('correct');
+    } else if (!ok && b.textContent.trim() === choice) {
+      b.classList.add('wrong');
+    }
+  });
+  setFeedback('frac-cmp-feedback', ok, fracCmpQ.n1 + '/' + fracCmpQ.d1 + ' ' + fracCmpQ.answer + ' ' + fracCmpQ.n2 + '/' + fracCmpQ.d2);
+  addScore(ok, ok ? nextFracCmp : null);
+  document.getElementById('frac-cmp-next').disabled = ok;
+}
+
+function nextFracCmp() { renderFracCmp(); }
+
+// =======================================
+//  EQUIVALENT FRACTIONS
+// =======================================
+let fracEqQ = null;
+
+function genFracEq() {
+  const bases = [
+    {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:3,d:4},
+    {n:1,d:5},{n:2,d:5},{n:3,d:5},{n:1,d:6},{n:5,d:6},{n:1,d:8},{n:3,d:8}
+  ];
+  const base = bases[Math.floor(Math.random() * bases.length)];
+  const mult = Math.floor(Math.random() * 4) + 2;
+  const missingNum = Math.random() < 0.5;
+  return {
+    n: base.n, d: base.d,
+    targetN: base.n * mult, targetD: base.d * mult,
+    missingNum,
+    ans: missingNum ? base.n * mult : base.d * mult
+  };
+}
+
+function renderFracEq() {
+  fracEqQ = genFracEq();
+  const q = fracEqQ;
+  const inpHtml = `<input type="number" id="frac-eq-inp" min="1" max="100" placeholder="?"
+    style="width:60px;height:48px;font-size:1.8rem;font-weight:900;text-align:center;
+    border:3px solid #ccc;border-radius:10px;font-family:'Courier New',monospace;outline:none;color:var(--ninja-green-dark);"
+    onkeydown="if(event.key==='Enter')checkFracEq()" />`;
+  const topRight = q.missingNum ? inpHtml : q.targetN;
+  const botRight = q.missingNum ? q.targetD : inpHtml;
+  document.getElementById('frac-eq-area').innerHTML = `
+    <div class="frac-ex-problem">
+      <div class="frac-ex-frac">
+        <span>${q.n}</span>
+        <div style="height:3px;background:var(--ninja-green-dark);border-radius:2px;width:36px;"></div>
+        <span>${q.d}</span>
+      </div>
+      <span>=</span>
+      <div class="frac-ex-frac">
+        <span>${topRight}</span>
+        <div style="height:3px;background:var(--ninja-green-dark);border-radius:2px;width:60px;"></div>
+        <span>${botRight}</span>
+      </div>
+    </div>
+    <div style="text-align:center;"><button class="btn" onclick="checkFracEq()">בדוק ✓</button></div>`;
+  document.getElementById('frac-eq-feedback').textContent = '';
+  document.getElementById('frac-eq-feedback').className = 'feedback';
+  document.getElementById('frac-eq-next').disabled = true;
+  setTimeout(() => { const el = document.getElementById('frac-eq-inp'); if (el) el.focus(); }, 50);
+}
+
+function checkFracEq() {
+  const inp = document.getElementById('frac-eq-inp');
+  if (!inp || inp.disabled) return;
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+  const ok = val === fracEqQ.ans;
+  inp.style.borderColor = ok ? '#1a7a1a' : '#cc0000';
+  inp.style.background  = ok ? '#e8ffe8' : '#ffe8e8';
+  inp.style.color       = ok ? '#1a7a1a' : '#cc0000';
+  if (!ok) inp.style.animation = 'shake 0.4s ease';
+  inp.disabled = true;
+  setFeedback('frac-eq-feedback', ok, String(fracEqQ.ans));
+  addScore(ok, ok ? nextFracEq : null);
+  document.getElementById('frac-eq-next').disabled = ok;
+}
+
+function nextFracEq() { renderFracEq(); }
+
+// =======================================
+//  FRACTION OF A GROUP
+// =======================================
+let fracGrpQ = null;
+const fracGrpWords = ['שוריקנים', "נינג'ות", 'חרבות', 'כוכבים', 'לוחמים', 'דרקונים', 'כוכבי זהב', 'ברקים'];
+
+function genFracGrp() {
+  const bases = [
+    {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:3,d:4},
+    {n:1,d:5},{n:2,d:5},{n:3,d:5},{n:4,d:5},{n:1,d:6}
+  ];
+  const f = bases[Math.floor(Math.random() * bases.length)];
+  const mult = Math.floor(Math.random() * 5) + 2;
+  return {
+    n: f.n, d: f.d,
+    total: f.d * mult,
+    ans: f.n * mult,
+    word: fracGrpWords[Math.floor(Math.random() * fracGrpWords.length)]
+  };
+}
+
+function renderFracGrp() {
+  fracGrpQ = genFracGrp();
+  const q = fracGrpQ;
+  document.getElementById('frac-grp-area').innerHTML = `
+    <div style="text-align:center;margin:16px 0 10px;">
+      <div style="font-size:1rem;font-weight:700;color:var(--text-muted);margin-bottom:14px;">כמה ${q.word} זה?</div>
+      <div class="frac-ex-problem">
+        <div class="frac-ex-frac">
+          <span>${q.n}</span>
+          <div style="height:3px;background:var(--ninja-green-dark);border-radius:2px;width:36px;"></div>
+          <span>${q.d}</span>
+        </div>
+        <span style="font-size:1.6rem;">מתוך</span>
+        <span>${q.total}</span>
+        <span>=</span>
+        <input type="number" id="frac-grp-inp" min="0" max="200" placeholder="?"
+          style="width:72px;height:56px;font-size:2rem;font-weight:900;text-align:center;
+          border:3px solid #ccc;border-radius:10px;font-family:'Courier New',monospace;outline:none;color:var(--ninja-green-dark);"
+          onkeydown="if(event.key==='Enter')checkFracGrp()" />
+      </div>
+      <button class="btn" onclick="checkFracGrp()">בדוק ✓</button>
+    </div>`;
+  document.getElementById('frac-grp-feedback').textContent = '';
+  document.getElementById('frac-grp-feedback').className = 'feedback';
+  document.getElementById('frac-grp-next').disabled = true;
+  setTimeout(() => { const el = document.getElementById('frac-grp-inp'); if (el) el.focus(); }, 50);
+}
+
+function checkFracGrp() {
+  const inp = document.getElementById('frac-grp-inp');
+  if (!inp || inp.disabled) return;
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+  const ok = val === fracGrpQ.ans;
+  inp.style.borderColor = ok ? '#1a7a1a' : '#cc0000';
+  inp.style.background  = ok ? '#e8ffe8' : '#ffe8e8';
+  inp.style.color       = ok ? '#1a7a1a' : '#cc0000';
+  if (!ok) inp.style.animation = 'shake 0.4s ease';
+  inp.disabled = true;
+  setFeedback('frac-grp-feedback', ok, fracGrpQ.ans + ' ' + fracGrpQ.word);
+  addScore(ok, ok ? nextFracGrp : null);
+  document.getElementById('frac-grp-next').disabled = ok;
+}
+
+function nextFracGrp() { renderFracGrp(); }
+
+// =======================================
+//  COMPLETE TO WHOLE
+// =======================================
+let fracWholeQ = null;
+
+function genFracWhole() {
+  const fracs = [
+    {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:3,d:4},
+    {n:1,d:5},{n:2,d:5},{n:3,d:5},{n:4,d:5},
+    {n:1,d:6},{n:5,d:6},{n:1,d:8},{n:3,d:8},{n:5,d:8},{n:7,d:8}
+  ];
+  const f = fracs[Math.floor(Math.random() * fracs.length)];
+  return { n: f.n, d: f.d, ansN: f.d - f.n, ansD: f.d };
+}
+
+function renderFracWhole() {
+  fracWholeQ = genFracWhole();
+  const q = fracWholeQ;
+  const iStyle = `width:55px;height:48px;font-size:1.7rem;font-weight:900;text-align:center;
+    border:3px solid #ccc;border-radius:10px;font-family:'Courier New',monospace;outline:none;color:var(--ninja-green-dark);`;
+  document.getElementById('frac-whole-area').innerHTML = `
+    <div style="text-align:center;font-size:0.9rem;font-weight:700;color:var(--text-muted);margin-top:14px;margin-bottom:12px;">
+      כמה חסר כדי להגיע ל-<strong>1</strong> שלם?
+    </div>
+    <div class="frac-ex-problem">
+      <div class="frac-ex-frac">
+        <span>${q.n}</span>
+        <div style="height:3px;background:var(--ninja-green-dark);border-radius:2px;width:36px;"></div>
+        <span>${q.d}</span>
+      </div>
+      <span>+</span>
+      <div class="frac-ex-frac">
+        <input type="number" id="frac-whole-num" min="0" max="20" placeholder="?"
+          style="${iStyle}" onkeydown="if(event.key==='Enter')checkFracWhole()" />
+        <div style="height:3px;background:#aaa;border-radius:2px;width:55px;"></div>
+        <input type="number" id="frac-whole-den" min="1" max="20" placeholder="?"
+          style="${iStyle}" onkeydown="if(event.key==='Enter')checkFracWhole()" />
+      </div>
+      <span>=</span>
+      <span style="font-size:3rem;font-weight:900;">1</span>
+    </div>
+    <div style="text-align:center;"><button class="btn" onclick="checkFracWhole()">בדוק ✓</button></div>`;
+  document.getElementById('frac-whole-feedback').textContent = '';
+  document.getElementById('frac-whole-feedback').className = 'feedback';
+  document.getElementById('frac-whole-next').disabled = true;
+  setTimeout(() => { const el = document.getElementById('frac-whole-num'); if (el) el.focus(); }, 50);
+}
+
+function checkFracWhole() {
+  const numEl = document.getElementById('frac-whole-num');
+  const denEl = document.getElementById('frac-whole-den');
+  if (!numEl || numEl.disabled) return;
+  const userN = parseInt(numEl.value, 10);
+  const userD = parseInt(denEl.value, 10);
+  if (isNaN(userN)) { numEl.focus(); return; }
+  if (isNaN(userD) || userD <= 0) { denEl.focus(); return; }
+  const q = fracWholeQ;
+  const ok = userN >= 0 && userN * q.ansD === q.ansN * userD;
+  [numEl, denEl].forEach(el => {
+    el.style.borderColor = ok ? '#1a7a1a' : '#cc0000';
+    el.style.background  = ok ? '#e8ffe8' : '#ffe8e8';
+    el.style.color       = ok ? '#1a7a1a' : '#cc0000';
+    if (!ok) el.style.animation = 'shake 0.4s ease';
+    el.disabled = true;
+  });
+  setFeedback('frac-whole-feedback', ok, q.ansN + '/' + q.ansD);
+  addScore(ok, ok ? nextFracWhole : null);
+  document.getElementById('frac-whole-next').disabled = ok;
+}
+
+function nextFracWhole() { renderFracWhole(); }
+
+// Init fractions
+fbRender();
+fracShuffle();
+fracRenderPractice();
+fracBuildGallery();
+renderFracEx();
+renderFracCmp();
+renderFracEq();
+renderFracGrp();
+renderFracWhole();
+
+// =======================================
+//  SEQUENCES TAB
+// =======================================
+let seqCurrent = null;
+
+function genSeq() {
+  const r = Math.random();
+  let type = r < 0.38 ? 'add' : r < 0.72 ? 'sub' : 'mult';
+  let terms = [], step;
+
+  if (type === 'add') {
+    step = rand(2, 12);
+    let start;
+    do { start = rand(1, 30); } while (start + 4 * step > 150);
+    for (let i = 0; i < 5; i++) terms.push(start + i * step);
+  } else if (type === 'sub') {
+    step = rand(2, 12);
+    let start;
+    do { start = rand(step * 4 + 2, 120); } while (start - 4 * step < 0);
+    for (let i = 0; i < 5; i++) terms.push(start - i * step);
+  } else {
+    step = Math.random() < 0.55 ? 2 : 3;
+    const maxStart = step === 2 ? 6 : 4;
+    let start = rand(1, maxStart);
+    terms = [];
+    let t = start;
+    while (t <= 150 && terms.length < 5) { terms.push(t); t *= step; }
+    if (terms.length < 4) return genSeq();
+  }
+
+  const missingIdx = terms.length - 1;
+  return { terms, missingIdx, type, step };
+}
+
+function seqOpLabel(type, step) {
+  if (type === 'add')  return `+${step}`;
+  if (type === 'sub')  return `−${step}`;
+  return `×${step}`;
+}
+
+function seqRender(q) {
+  const track = document.getElementById('seq-track');
+  track.innerHTML = '';
+
+  q.terms.forEach((val, idx) => {
+    if (idx > 0) {
+      const arr = document.createElement('div');
+      arr.className = 'seq-arrow';
+      arr.innerHTML = `▶`;
+      track.appendChild(arr);
+    }
+    const ball = document.createElement('div');
+    ball.className = 'seq-ball' + (idx === q.missingIdx ? ' missing' : '');
+    ball.id = idx === q.missingIdx ? 'seq-missing-ball' : '';
+    ball.textContent = idx === q.missingIdx ? '?' : val;
+    track.appendChild(ball);
+  });
+
+  const inp = document.getElementById('seq-ans');
+  inp.value = ''; inp.disabled = false;
+  document.getElementById('seq-feedback').textContent = '';
+  document.getElementById('seq-step-hint').style.display = 'none';
+  document.getElementById('seq-next-btn').style.display = 'none';
+  setTimeout(() => inp.focus(), 80);
+}
+
+function seqNext() {
+  let next = genSeq();
+  if (seqCurrent &&
+      next.type === seqCurrent.type &&
+      next.step === seqCurrent.step &&
+      next.terms[0] === seqCurrent.terms[0]) {
+    next = genSeq(); // נסה פעם נוספת אם זאת אותה סדרה
+  }
+  seqCurrent = next;
+  seqRender(seqCurrent);
+}
+
+function seqCheck() {
+  if (!seqCurrent) return;
+  const inp = document.getElementById('seq-ans');
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+
+  const correct = val === seqCurrent.terms[seqCurrent.missingIdx];
+  const fb = document.getElementById('seq-feedback');
+
+  if (correct) {
+    const ball = document.getElementById('seq-missing-ball');
+    if (ball) { ball.textContent = val; ball.className = 'seq-ball correct-reveal'; }
+    inp.disabled = true;
+    fb.textContent = '';
+    launchConfetti();
+    addScore(true, seqNext);
+  } else {
+    fb.textContent = `לא נכון, נסה שוב 💪`;
+    const hint = document.getElementById('seq-step-hint');
+    hint.textContent = `רמז: הצעד בסדרה הוא ${seqOpLabel(seqCurrent.type, seqCurrent.step)}`;
+    hint.style.display = 'inline-block';
+    document.getElementById('seq-next-btn').style.display = 'inline-block';
+    addScore(false, null);
+    inp.select();
+  }
+}
+
+seqNext();
+
+// =======================================
+//  ORDER OF OPERATIONS
+// =======================================
+let opsQ = null;
+let opsCount = 1;
+
+function genOps() {
+  const t = Math.floor(Math.random() * 7);
+  let display, ans, steps, label;
+
+  if (t === 0) {
+    // a + b × c
+    const b = rand(2,9), c = rand(2,9), a = rand(3,25);
+    ans = a + b*c;
+    display = `${a} + ${b} × ${c}`;
+    steps = [`כפל קודם: ${b} × ${c} = ${b*c}`, `לאחר מכן: ${a} + ${b*c} = ${ans}`];
+    label = '⭐⭐ כפל לפני חיבור';
+  } else if (t === 1) {
+    // a - b × c
+    const b = rand(2,6), c = rand(2,7);
+    const bc = b*c;
+    const a = rand(bc+2, bc+30);
+    ans = a - bc;
+    display = `${a} − ${b} × ${c}`;
+    steps = [`כפל קודם: ${b} × ${c} = ${bc}`, `לאחר מכן: ${a} − ${bc} = ${ans}`];
+    label = '⭐⭐ כפל לפני חיסור';
+  } else if (t === 2) {
+    // (a + b) × c
+    const a = rand(3,12), b = rand(3,12), c = rand(2,7);
+    ans = (a+b)*c;
+    display = `(${a} + ${b}) × ${c}`;
+    steps = [`סוגריים קודם: ${a} + ${b} = ${a+b}`, `לאחר מכן: ${a+b} × ${c} = ${ans}`];
+    label = '⭐⭐ סוגריים ראשונים';
+  } else if (t === 3) {
+    // (a - b) × c + d
+    const b = rand(2,8), a = rand(b+3, b+12), c = rand(2,6), d = rand(2,18);
+    const diff = a - b;
+    ans = diff*c + d;
+    display = `(${a} − ${b}) × ${c} + ${d}`;
+    steps = [`סוגריים קודם: ${a} − ${b} = ${diff}`, `כפל: ${diff} × ${c} = ${diff*c}`, `חיבור: ${diff*c} + ${d} = ${ans}`];
+    label = '⭐⭐⭐ סוגריים, כפל, חיבור';
+  } else if (t === 4) {
+    // a × b + c × d
+    const a = rand(2,7), b = rand(2,8), c = rand(2,6), d = rand(2,6);
+    ans = a*b + c*d;
+    display = `${a} × ${b} + ${c} × ${d}`;
+    steps = [`כפל ראשון: ${a} × ${b} = ${a*b}`, `כפל שני: ${c} × ${d} = ${c*d}`, `חיבור: ${a*b} + ${c*d} = ${ans}`];
+    label = '⭐⭐⭐ שני כפלים וחיבור';
+  } else if (t === 5) {
+    // a × (b + c) − d
+    const b = rand(3,9), c = rand(2,7), a = rand(2,6);
+    const d = rand(1, 12);
+    const sum = b+c;
+    ans = a*sum - d;
+    if (ans <= 0) return genOps();
+    display = `${a} × (${b} + ${c}) − ${d}`;
+    steps = [`סוגריים קודם: ${b} + ${c} = ${sum}`, `כפל: ${a} × ${sum} = ${a*sum}`, `חיסור: ${a*sum} − ${d} = ${ans}`];
+    label = '⭐⭐⭐ סוגריים, כפל, חיסור';
+  } else {
+    // a × b − c + d × e
+    const a = rand(2,6), b = rand(2,7), e = rand(2,5), f = rand(2,5);
+    const c = rand(1, a*b - 1);
+    ans = a*b - c + e*f;
+    display = `${a} × ${b} − ${c} + ${e} × ${f}`;
+    steps = [`כפל ראשון: ${a} × ${b} = ${a*b}`, `כפל שני: ${e} × ${f} = ${e*f}`, `משמאל לימין: ${a*b} − ${c} + ${e*f} = ${ans}`];
+    label = '⭐⭐⭐ שני כפלים + חיסור + חיבור';
+  }
+
+  return { display, ans, steps, label };
+}
+
+function renderOps() {
+  opsQ = genOps();
+  document.getElementById('ops-expr').textContent = opsQ.display;
+  document.getElementById('ops-q-counter').textContent = 'שאלה ' + opsCount;
+  const inp = document.getElementById('ops-ans');
+  inp.value = ''; inp.className = 'ops-ans-input'; inp.disabled = false;
+  document.getElementById('ops-feedback').textContent = '';
+  document.getElementById('ops-feedback').style.color = '';
+  document.getElementById('ops-next-btn').style.display = 'none';
+  document.getElementById('ops-hint-box').style.display = 'none';
+  document.getElementById('ops-steps').innerHTML = '';
+  setTimeout(() => inp.focus(), 80);
+}
+
+function checkOps() {
+  if (!opsQ) return;
+  const inp = document.getElementById('ops-ans');
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val)) { inp.focus(); return; }
+
+  const correct = val === opsQ.ans;
+  const fb = document.getElementById('ops-feedback');
+  inp.className = 'ops-ans-input ' + (correct ? 'correct' : 'wrong');
+  inp.disabled = true;
+
+  if (correct) {
+    fb.textContent = '🥷 מצוין! כל הכבוד!';
+    fb.style.color = '#1a7a1a';
+    launchConfetti();
+    addScore(true, opsNext);
+  } else {
+    fb.textContent = `❌ לא נכון — התשובה הנכונה היא ${opsQ.ans}`;
+    fb.style.color = '#cc0000';
+    document.getElementById('ops-steps').innerHTML =
+      opsQ.steps.map(s => `<div>${s}</div>`).join('');
+    document.getElementById('ops-hint-box').style.display = 'block';
+    document.getElementById('ops-next-btn').style.display = 'inline-block';
+    addScore(false, null);
+  }
+}
+
+function opsNext() {
+  opsCount++;
+  renderOps();
+}
+
+function toggleOpsHint() {
+  const box = document.getElementById('ops-hint-box');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+
+<!-- Scratch Pad Modal -->
+<div id="scratch-modal" class="scratch-modal" style="display:none">
+  <div class="scratch-header" id="scratch-header">
+    <span class="scratch-title">📝 טיוטה — כתוב כאן את החישובים שלך</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="scratch-btn" onclick="scratchClear()">מחק הכל</button>
+      <button class="scratch-btn scratch-btn-close" onclick="scratchClose()">✕</button>
+    </div>
+  </div>
+  <textarea id="scratch-ta" class="scratch-ta" placeholder="כתוב כאן... למשל:&#10;  347&#10;+ 286&#10;------"></textarea>
+</div>
+
+<script>
+// Scratch Pad JS
+let _scratchDrag = false, _scratchDX = 0, _scratchDY = 0;
+
+function scratchToggle() {
+  const modal = document.getElementById('scratch-modal');
+  if (modal.style.display === 'none') {
+    modal.style.display = 'block';
+    modal.style.left = '50%';
+    modal.style.top = '120px';
+    modal.style.transform = 'translateX(-50%)';
+    setTimeout(() => document.getElementById('scratch-ta').focus(), 50);
+  } else {
+    modal.style.display = 'none';
+  }
+}
+function scratchClear() {
+  document.getElementById('scratch-ta').value = '';
+  document.getElementById('scratch-ta').focus();
+}
+function scratchClose() {
+  document.getElementById('scratch-modal').style.display = 'none';
+}
+
+(function() {
+  const modal = document.getElementById('scratch-modal');
+  const header = document.getElementById('scratch-header');
+  header.addEventListener('mousedown', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    _scratchDrag = true;
+    const r = modal.getBoundingClientRect();
+    _scratchDX = e.clientX - r.left;
+    _scratchDY = e.clientY - r.top;
+    modal.style.transform = 'none';
+    modal.style.left = r.left + 'px';
+    modal.style.top = r.top + 'px';
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!_scratchDrag) return;
+    modal.style.left = (e.clientX - _scratchDX) + 'px';
+    modal.style.top  = (e.clientY - _scratchDY) + 'px';
+  });
+  document.addEventListener('mouseup', () => _scratchDrag = false);
+})();
+
+
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js');
+  }
+</script>
+</body>
+</html>
